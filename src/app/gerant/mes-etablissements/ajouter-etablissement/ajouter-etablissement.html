@@ -1,0 +1,202 @@
+<section class="pt-4 pt-md-5">
+	<div class="container">
+		<!-- Content and form START -->
+		<div class="row g-4">
+			<div class="col-lg-12">
+				<!-- Header Section -->
+				<div class="text-center mb-3">
+					<div class="header-icon mb-3">
+						<i class="fas fa-building"></i>
+					</div>
+					<h2 class="header-title">Ajouter un nouvel établissement</h2>
+					<p class="header-subtitle">Remplissez les informations de votre établissement pour le faire apparaître sur notre plateforme</p>
+					<div class="header-divider"></div>
+				</div>
+
+				<!-- Contact form -->
+                <form #etablissementForm="ngForm" (ngSubmit)="onSubmit(etablissementForm)">
+                
+                <!-- Nom de l'établissement -->
+                <div class="row g-2">
+                    <div class="mb-3 col-md-12">
+                        <label for="nom" class="form-label">Nom de l'établissement <span class="required">*</span></label>
+                        <input type="text" 
+                            id="nom" 
+                            name="nom" 
+                            [(ngModel)]="oEtablissementRequest.nom"
+                            #nom="ngModel"
+                            class="form-control"
+                            placeholder="Ex: Hôtel des Roses, Restaurant Le Gourmet..."
+                            required>
+                        <div *ngIf="nom.invalid && nom.touched" class="error-message">
+                            Le nom de l'établissement est requis
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Type et Catégorie -->
+                <div class="row g-2">
+                    <div class="mb-3 col-md-6">
+                        <label for="type" class="form-label">Type d'établissement <span class="required">*</span></label>
+                        <select id="type" 
+                                name="type" 
+                                [(ngModel)]="oEtablissementRequest.type"
+                                #type="ngModel"
+                                class="form-select"
+                                required>
+                            <option value="">Sélectionnez le type</option>
+                            <option value="HOTEL">Hôtel</option>
+                            <option value="RESTAURANT">Restaurant</option>
+                        </select>
+                        <div *ngIf="type.invalid && type.touched" class="error-message">
+                            Veuillez sélectionner un type d'établissement
+                        </div>
+                    </div>
+                    <div class="mb-3 col-md-6">
+                        <label for="categorie" class="form-label">Catégorie <span class="required">*</span></label>
+                        <select id="categorie" 
+                                name="categorie" 
+                                [(ngModel)]="oEtablissementRequest.categorie"
+                                #categorie="ngModel"
+                                class="form-select"
+                                required>
+                            <option value="">Sélectionnez la catégorie</option>
+                            <option *ngFor="let cat of categories" [value]="cat">{{cat}}</option>
+                        </select>
+                        <div *ngIf="categorie.invalid && categorie.touched" class="error-message">
+                            Veuillez sélectionner une catégorie
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Localisation -->
+                <div class="row g-2">
+                    <div class="mb-3 col-md-12">
+                        <label for="localisation" class="form-label">Localisation (ville, adresse précise) <span class="required">*</span></label>
+                        <textarea id="localisation" 
+                                name="localisation" 
+                                [(ngModel)]="oEtablissementRequest.localisation"
+                                #localisation="ngModel"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Ex: 123 Avenue des Champs-Élysées, 75008 Paris, France"
+                                required></textarea>
+                        <div *ngIf="localisation.invalid && localisation.touched" class="error-message">
+                            La localisation est requise
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact et Numéro de licence -->
+                <div class="row g-2">
+                    <div class="mb-3 col-md-6">
+                        <label for="contact" class="form-label">Contact (téléphone/email) <span class="required">*</span></label>
+                        <input type="text" 
+                            id="contact" 
+                            name="contact" 
+                            [(ngModel)]="oEtablissementRequest.contact"
+                            #contact="ngModel"
+                            class="form-control"
+                            placeholder="Ex: +33 1 23 45 67 89, contact@etablissement.com"
+                            required>
+                        <div *ngIf="contact.invalid && contact.touched" class="error-message">
+                            Les informations de contact sont requises
+                        </div>
+                    </div>
+                    <div class="mb-3 col-md-6">
+                        <label for="numeroLicence" class="form-label">Numéro de licence d'exploitation <span class="required">*</span></label>
+                        <input type="text" 
+                            id="numeroLicence" 
+                            name="numeroLicence" 
+                            [(ngModel)]="numeroLicence"
+                            #numeroLicenceModel="ngModel"
+                            class="form-control"
+                            placeholder="Ex: LIC-2024-001234"
+                            required>
+                        <div *ngIf="numeroLicenceModel.invalid && numeroLicenceModel.touched" class="error-message">
+                            Le numéro de licence est requis
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents licence et Images de l'établissement -->
+                <div class="row g-2">
+                    <div class="mb-3 col-md-6">
+                        <label for="documentLicence" class="form-label">Document de licence (PDF) <span class="required">*</span></label>
+                        <div class="file-upload">
+                            <input type="file" 
+                                id="documentLicence" 
+                                name="documentLicence" 
+                                accept=".pdf" 
+                                (change)="onLicenceFileSelect($event)"
+                                #licenceFileInput
+                                required>
+                            <label for="documentLicence" class="file-upload-label">
+                                <span class="upload-icon">{{ licenceFile ? '✅' : '📄' }}</span>
+                                {{ licenceFile ? licenceFile.name : 'Cliquez pour sélectionner le document PDF' }}
+                            </label>
+                        </div>
+                        <div *ngIf="!licenceFile" class="error-message">
+                            Le document de licence est requis
+                        </div>
+                    </div>
+                    <div class="mb-3 col-md-6">
+                        <label for="imagesEtablissement" class="form-label">Images de l'établissement <span class="required">*</span></label>
+                        <div class="file-upload">
+                            <input type="file" 
+                                id="imagesEtablissement" 
+                                name="imagesEtablissement" 
+                                accept="image/*" 
+                                multiple 
+                                (change)="onImagesSelect($event)"
+                                #imagesFileInput
+                                required>
+                            <label for="imagesEtablissement" class="file-upload-label">
+                                <span class="upload-icon">{{ selectedImages.length > 0 ? '✅' : '📷' }}</span>
+                                {{ selectedImages.length > 0 ? selectedImages.length + ' image(s) sélectionnée(s)' : 'Cliquez pour sélectionner les images' }}
+                            </label>
+                        </div>
+                        <div *ngIf="selectedImages.length < 3" class="error-message">
+                            Veuillez sélectionner au moins 3 images de votre établissement
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prévisualisation des images -->
+                <div class="row g-2" *ngIf="selectedImages.length > 0">
+                    <div class="mb-3 col-md-12">
+                        <div id="imagesPreview" class="image-preview-container">
+                            <div *ngFor="let image of selectedImages; let i = index" class="image-preview-item">
+                                <img [src]="image.preview" alt="Aperçu" class="preview-image">
+                                <button type="button" class="remove-image" (click)="removeImage(i)">×</button>
+                                <div class="image-info">
+                                    <div class="image-name">{{ image.name }}</div>
+                                    <div class="image-size">{{ image.size }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="row g-3 mt-4">
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-outline-secondary w-100 py-3" (click)="onCancel()">
+                            Annuler
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-submit w-100 py-3"
+                                type="submit"
+                                [disabled]="etablissementForm.invalid || isSubmitting || !licenceFile || selectedImages.length < 3"
+                                [ngClass]="{'btn-loading': isSubmitting}">
+                            {{ isSubmitting ? 'Ajout en cours...' : 'Ajouter l\'établissement' }}
+                        </button>
+                    </div>
+                </div>
+                </form>
+			</div>
+		</div>
+		<!-- Content and form END -->
+	</div>
+</section>

@@ -1,1 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Import des styles de tiny-slider */
+@import 'tiny-slider/dist/tiny-slider.css';
+
+/* Affichage du logo selon le thème */
+:root[data-bs-theme='light'] .light-mode-item { display: inline; }
+:root[data-bs-theme='light'] .dark-mode-item { display: none; }
+:root[data-bs-theme='dark'] .light-mode-item { display: none; }
+:root[data-bs-theme='dark'] .dark-mode-item { display: inline; }

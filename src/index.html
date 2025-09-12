@@ -4,10 +4,146 @@
   <meta charset="utf-8">
   <title>Goreserve</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="author" content="Webestica.com">
+	<meta name="description" content="Booking - Multipurpose Online Booking Theme">
+	<!-- Dark mode -->
+	<script>
+		const storedTheme = localStorage.getItem('theme')
+ 
+		const getPreferredTheme = () => {
+			if (storedTheme) {
+				return storedTheme
+			}
+			return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+		}
+
+		const setTheme = function (theme) {
+			if (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+				document.documentElement.setAttribute('data-bs-theme', 'dark')
+			} else {
+				document.documentElement.setAttribute('data-bs-theme', theme)
+			}
+		}
+
+		setTheme(getPreferredTheme())
+
+		window.addEventListener('DOMContentLoaded', () => {
+		    var el = document.querySelector('.theme-icon-active');
+			if(el != 'undefined' && el != null) {
+				const showActiveTheme = theme => {
+				const activeThemeIcon = document.querySelector('.theme-icon-active use')
+				const btnToActive = document.querySelector(`[data-bs-theme-value="${theme}"]`)
+				const svgOfActiveBtn = btnToActive.querySelector('.mode-switch use').getAttribute('href')
+
+				document.querySelectorAll('[data-bs-theme-value]').forEach(element => {
+					element.classList.remove('active')
+				})
+
+				btnToActive.classList.add('active')
+				activeThemeIcon.setAttribute('href', svgOfActiveBtn)
+			}
+
+			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+				if (storedTheme !== 'light' || storedTheme !== 'dark') {
+					setTheme(getPreferredTheme())
+				}
+			})
+
+			showActiveTheme(getPreferredTheme())
+
+			document.querySelectorAll('[data-bs-theme-value]')
+				.forEach(toggle => {
+					toggle.addEventListener('click', () => {
+						const theme = toggle.getAttribute('data-bs-theme-value')
+						localStorage.setItem('theme', theme)
+						setTheme(theme)
+						showActiveTheme(theme)
+					})
+				})
+
+			}
+		})
+		
+	</script>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" href="/assets/images/favicon.ico">
+
+	<!-- Google Font -->
+	<link rel="preconnect" href="https://fonts.googleapis.com/">
+	<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Poppins:wght@400;500;700&amp;display=swap">
+
+	<!-- Plugins CSS -->
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/font-awesome/css/all.min.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/overlay-scrollbar/css/overlayscrollbars.min.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/apexcharts/css/apexcharts.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/font-awesome/css/all.min.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/glightbox/css/glightbox.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/flatpickr/css/flatpickr.min.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/choices/css/choices.min.css">
+  <link rel="stylesheet" type="text/css" href="/assets/vendor/tiny-slider/tiny-slider.css">
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+
+	<!-- Theme CSS -->
+	<link rel="stylesheet" type="text/css" href="/assets/css/style.css">
 </head>
-<body>
+<body class="has-navbar-mobile">
   <app-root></app-root>
+  <div class="back-top"></div>
+
+<!-- Navbar mobile START -->
+  <div class="navbar navbar-mobile">
+    <ul class="navbar-nav">
+      <!-- Nav item Home -->
+      <li class="nav-item">
+        <a class="nav-link active" href="index-2.html"><i class="bi bi-house-door fa-fw"></i>
+          <span class="mb-0 nav-text">Home</span>
+        </a>	
+      </li>
+
+      <!-- Nav item My Trips -->
+      <li class="nav-item"> 
+        <a class="nav-link" href="account-bookings.html"><i class="bi bi-briefcase fa-fw"></i>
+          <span class="mb-0 nav-text">My Trips</span>
+        </a>	
+      </li>
+
+      <!-- Nav item Offer -->
+      <li class="nav-item"> 
+        <a class="nav-link" href="offer-detail.html"><i class="bi bi-percent fa-fw"></i>
+          <span class="mb-0 nav-text">Offer</span> 
+        </a>
+      </li>
+
+      <!-- Nav item Account -->
+      <li class="nav-item"> 
+        <a class="nav-link" href="account-profile.html"><i class="bi bi-person-circle fa-fw"></i>
+          <span class="mb-0 nav-text">Account</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/js/bootstrap.min.js"></script>
+  <script src="/assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Vendor -->
+
+  <script src="/assets/vendor/overlay-scrollbar/js/overlayscrollbars.min.js"></script>
+  <script src="/assets/vendor/apexcharts/js/apexcharts.min.js"></script>
+  <script src="/assets/vendor/glightbox/js/glightbox.js"></script>
+  <script src="/assets/vendor/flatpickr/js/flatpickr.min.js"></script>
+  <script src="/assets/vendor/choices/js/choices.min.js"></script>
+  <script src="/assets/vendor/tiny-slider/tiny-slider.js"></script>
+  <script src="/assets/vendor/sticky-js/sticky.min.js"></script>
+
+  <!-- ThemeFunctions -->
+  <script src="/assets/js/functions.js"></script>
 </body>
 </html>

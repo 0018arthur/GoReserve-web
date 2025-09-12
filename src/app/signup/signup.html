@@ -1,0 +1,125 @@
+<main>
+  <section class="vh-100">
+    <div class="container h-100 d-flex px-0 px-sm-4">
+      <div class="row justify-content-center align-items-center m-auto w-100">
+        <div class="col-12">
+          <div class="bg-mode shadow rounded-3 overflow-hidden">
+            <div class="row g-0">
+
+              <!-- Image -->
+              <div class="col-lg-6 d-md-flex align-items-center order-2 order-lg-1">
+                <div class="p-3 p-lg-5">
+                  <img src="/assets/images/element/signin.svg" alt="Illustration" />
+                </div>
+                <div class="vr opacity-1 d-none d-lg-block"></div>
+              </div>
+
+              <!-- Formulaire -->
+              <div class="col-lg-6 order-1">
+                <div class="p-4 p-sm-6">
+
+                  <!-- Logo -->
+                  <a routerLink="/">
+                    <img class="h-50px mb-4" src="/assets/images/logo-icon.svg" alt="logo" />
+                  </a>
+
+                  <!-- Title -->
+                  <h1 class="mb-2 h3">Créer un nouveau compte</h1>
+                  <p class="mb-0">
+                    Vous avez déjà un compte ?
+                    <a routerLink="/login">Se connecter</a>
+                  </p>
+
+                 <!-- Form START -->
+                <form class="mt-4 text-start" (ngSubmit)="registerUser()">
+
+                <div class="row">
+                    <!-- Nom -->
+                    <div class="col-md-6 mb-3">
+                    <label for="nom">Nom</label>
+                    <input type="text" id="nom" class="form-control"
+                            [(ngModel)]="oRegisterUserRequest.nom" name="nom" required />
+                    </div>
+
+                    <!-- Prénom -->
+                    <div class="col-md-6 mb-3">
+                    <label for="prenom">Prénom</label>
+                    <input type="text" id="prenom" class="form-control"
+                            [(ngModel)]="oRegisterUserRequest.prenom" name="prenom" required />
+                    </div>
+                </div>
+
+                <div class="row">
+                  
+                    <!-- Email -->
+                    <div class="col-md-6 mb-3">
+                    <label for="email">Adresse e-mail</label>
+                    <input type="email" id="email" class="form-control"
+                            [(ngModel)]="oRegisterUserRequest.email" name="email" required />
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div class="col-md-6 mb-3">
+                      <label for="telephone">Téléphone</label>
+                      <input type="tel" id="telephone" class="form-control"
+                              [(ngModel)]="oRegisterUserRequest.telephone" name="telephone" required />
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                  <!-- Mot de passe -->
+                    <div class="col-md-6 mb-3">
+                    <label for="password">Mot de passe</label>
+                    <div class="input-group">
+                      <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control"
+                             [(ngModel)]="oRegisterUserRequest.password" name="password" required />
+                      <button type="button" class="btn btn-outline-secondary" (click)="togglePassword()">
+                        <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                      </button>
+                    </div>
+                    </div>
+
+                    <!-- Adresse -->
+                    <div class="col-md-6 mb-3">
+                    <label for="confirmPassword">Confirmez mot de passe</label>
+                    <div class="input-group">
+                      <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="form-control"
+                             [(ngModel)]="confirmPassword" name="confirmPassword" required />
+                      <button type="button" class="btn btn-outline-secondary" (click)="toggleConfirmPassword()">
+                        <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                      </button>
+                    </div>
+                    <small *ngIf="passwordMismatch" class="text-danger">Les mots de passe ne correspondent pas.</small>
+                    </div>
+                    
+                </div>
+
+                <!-- Bouton -->
+                <div>
+                    <button type="submit" class="btn btn-primary w-100 mb-0">S'inscrire</button>
+                </div>
+
+                <!-- Copyright -->
+                <div class="text-primary-hover text-body mt-3 text-center">
+                    Copyrights ©2024. Build by
+                    <a href="https://www.webestica.com/" class="text-body">GoReserve</a>.
+                </div>
+                </form>
+                <!-- Form END -->
+
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+  

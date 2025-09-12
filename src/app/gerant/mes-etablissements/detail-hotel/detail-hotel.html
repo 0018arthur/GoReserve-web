@@ -1,0 +1,1475 @@
+<!-- =======================
+Main Title START -->
+<section class="py-0 pt-sm-5">
+	<div class="container position-relative">
+		<!-- Loading State -->
+		<div *ngIf="isLoading" class="text-center py-5">
+			<div class="spinner-border text-primary" role="status">
+				<span class="visually-hidden">Chargement...</span>
+			</div>
+			<p class="mt-3">Chargement des détails de l'hôtel...</p>
+		</div>
+
+		<!-- Error State -->
+		<div *ngIf="error && !isLoading" class="alert alert-danger" role="alert">
+			<h4 class="alert-heading">Erreur !</h4>
+			<p>{{ error }}</p>
+			<hr>
+			<button class="btn btn-outline-danger" (click)="goBack()">Retour à la liste</button>
+		</div>
+
+		<!-- Hotel Details -->
+		<div *ngIf="hotel && !isLoading">
+			<!-- Title and button START -->
+			<div class="row mb-3">
+				<div class="col-12">
+					<!-- Meta -->
+					<div class="d-lg-flex justify-content-lg-between mb-1">
+						<!-- Title -->
+						<div class="mb-2 mb-lg-0">
+							<h1 class="fs-2">{{ hotel.nom }}</h1>
+							<!-- Location -->
+							<p class="fw-bold mb-0"><i class="bi bi-geo-alt me-2"></i>{{ hotel.localisation }}
+								<a href="#" class="ms-2 text-decoration-underline" data-bs-toggle="modal" data-bs-target="#mapmodal">
+									<i class="bi bi-eye-fill me-1"></i>Voir sur la carte
+								</a>
+							</p>
+							<!-- Status Badge -->
+						</div>
+
+					<!-- Buttons -->
+					<ul class="list-inline text-end">
+						<!-- Back button -->
+						<li class="list-inline-item">
+							<button class="btn btn-sm btn-outline-primary px-3" (click)="goBack()">
+								<i class="bi bi-arrow-left me-1"></i>Retour
+							</button>
+						</li>
+						<!-- Edit button -->
+						<li class="list-inline-item">
+							<button class="btn btn-sm btn-primary px-3">
+								<i class="bi bi-pencil me-1"></i>Modifier
+							</button>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<!-- Title and button END -->
+		</div>
+	</div>
+</section>
+<!-- =======================
+Main Title END -->
+
+<!-- =======================
+Image gallery START -->
+<section class="card-grid pt-0" *ngIf="hotel && !isLoading">
+	<div class="container">
+		<div class="row g-2">
+			<!-- Image principale -->
+			<div class="col-md-6" *ngIf="hotelImages.length > 0">
+				<a data-glightbox data-gallery="gallery" [href]="hotelImages[0]">
+					<div class="card card-grid-lg card-element-hover card-overlay-hover overflow-hidden" 
+						 [style.background-image]="'url(' + hotelImages[0] + ')'" 
+						 style="background-position: center left; background-size: cover;">
+						<!-- Card hover element -->
+						<div class="hover-element position-absolute w-100 h-100">
+							<i class="bi bi-fullscreen fs-6 text-white position-absolute top-50 start-50 translate-middle bg-dark rounded-1 p-2 lh-1"></i>
+						</div>
+					</div>
+				</a>
+			</div>
+
+			<div class="col-md-6" *ngIf="hotelImages.length > 1">
+				<!-- Card item START -->
+				<div class="row g-2"> 
+					<!-- Image 2 -->
+					<div class="col-12" *ngIf="hotelImages[1]">
+						<a data-glightbox data-gallery="gallery" [href]="hotelImages[1]">
+							<div class="card card-grid-sm card-element-hover card-overlay-hover overflow-hidden" 
+								 [style.background-image]="'url(' + hotelImages[1] + ')'" 
+								 style="background-position: center left; background-size: cover;">
+								<!-- Card hover element -->
+								<div class="hover-element position-absolute w-100 h-100">
+									<i class="bi bi-fullscreen fs-6 text-white position-absolute top-50 start-50 translate-middle bg-dark rounded-1 p-2 lh-1"></i>
+								</div>
+							</div>
+						</a>	
+					</div>
+
+					<!-- Image 3 -->
+					<div class="col-md-6" *ngIf="hotelImages[2]">
+						<a data-glightbox data-gallery="gallery" [href]="hotelImages[2]">
+							<div class="card card-grid-sm card-element-hover card-overlay-hover overflow-hidden" 
+								 [style.background-image]="'url(' + hotelImages[2] + ')'" 
+								 style="background-position: center left; background-size: cover;">
+								<!-- Card hover element -->
+								<div class="hover-element position-absolute w-100 h-100">
+									<i class="bi bi-fullscreen fs-6 text-white position-absolute top-50 start-50 translate-middle bg-dark rounded-1 p-2 lh-1"></i>
+								</div>
+							</div>
+						</a>	
+					</div>
+
+					<!-- Images supplémentaires -->
+					<div class="col-md-6" *ngIf="hotelImages.length > 3">
+						<div class="card card-grid-sm overflow-hidden" 
+							 [style.background-image]="'url(' + hotelImages[3] + ')'" 
+							 style="background-position: center left; background-size: cover;">
+							<!-- Background overlay -->
+							<div class="bg-overlay bg-dark opacity-7"></div>
+
+							<!-- Popup Images -->
+							<a *ngFor="let image of hotelImages.slice(3)" 
+							   data-glightbox="" 
+							   data-gallery="gallery" 
+							   [href]="image" 
+							   class="stretched-link z-index-9"></a>
+
+							<!-- Overlay text -->
+							<div class="card-img-overlay d-flex h-100 w-100">
+								<h6 class="card-title m-auto fw-light text-decoration-underline">
+									<a href="#" class="text-white">Voir toutes ({{ hotelImages.length }})</a>
+								</h6>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- Card item END -->
+			</div>
+
+			<!-- Message si pas d'images -->
+			<div class="col-12" *ngIf="hotelImages.length === 0">
+				<div class="card bg-light text-center p-5">
+					<i class="bi bi-image fs-1 text-muted mb-3"></i>
+					<h5 class="text-muted">Aucune image disponible</h5>
+					<p class="text-muted mb-0">Les images de cet établissement seront bientôt disponibles.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- =======================
+Image gallery END -->
+
+<section class="pt-0">
+	<div class="container">
+		<div class="row g-4 mt-3">
+			<div class="col-12">
+				<div class="bg-light pb-0 px-2 px-lg-0 rounded-top">
+					<ul class="nav nav-tabs nav-bottom-line nav-responsive border-0 nav-justified" role="tablist">
+						<li class="nav-item"> <a class="nav-link mb-0 active" data-bs-toggle="tab" href="#tab-1"><i class="fa-solid fa-hotel me-2"></i>Informations</a> </li>
+						<li class="nav-item"> <a class="nav-link mb-0" data-bs-toggle="tab" href="#tab-2"><i class="fas fa-bed me-2"></i>Chambres</a> </li>
+						<li class="nav-item"> <a class="nav-link mb-0" data-bs-toggle="tab" href="#tab-3"><i class="fas fa-concierge-bell me-2"></i>Services</a> </li>
+						<li class="nav-item"> <a class="nav-link mb-0" data-bs-toggle="tab" href="#tab-4"><i class="fas fa-wifi me-2"></i>Équipements</a> </li>
+						<li class="nav-item"> <a class="nav-link mb-0" data-bs-toggle="tab" href="#tab-5"><i class="fas fa-calendar-check me-2"></i>Réservations</a> </li>
+						<li class="nav-item"> <a class="nav-link mb-0" data-bs-toggle="tab" href="#tab-6"><i class="fas fa-file-contract me-2"></i>Politiques</a> </li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- =======================
+About hotel START -->
+<section class="pt-0">
+	<div class="container" data-sticky-container>
+
+		<div class="row g-4 g-xl-5">
+			<!-- Content START -->
+			 
+			<div class="tab-content">
+				<!-- Informations START -->
+				<div class="tab-pane show active" id="tab-1">
+					<div class="vstack gap-5">
+
+						<!-- About hotel START -->
+						<div class="card bg-transparent">
+							<!-- Card header -->
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<h3 class="mb-0">À propos de cet hôtel</h3>
+							</div>
+
+							<!-- Card body START -->
+							<div class="card-body pt-4 p-0">
+								<h5 class="fw-light mb-4">Informations principales</h5>
+
+								<!-- Hotel Info -->
+								<div class="row mb-0">
+									<div class="col-lg-6">
+										<ul class="list-unstyled mb-0">
+											<li class="mb-2">
+												<span class="fw-bold me-2">Nom:</span>
+												<span>{{ hotel?.nom }}</span>
+											</li>
+											<li class="mb-2">
+												<span class="fw-bold me-2">Localisation:</span>
+												<span>{{ hotel?.localisation }}</span>
+											</li>
+											<li class="mb-2">
+												<span class="fw-bold me-2">Type:</span>
+												<span>{{ hotel?.type }}</span>
+											</li>
+											<li class="mb-2">
+												<span class="fw-bold me-2">Catégorie:</span>
+												<span>{{ hotel?.categorie }}</span>
+											</li>
+										</ul>
+									</div>
+									<div class="col-lg-6">
+										<ul class="list-unstyled mb-0">
+											<li class="mb-2">
+												<span class="fw-bold me-2">Contact:</span>
+												<span>{{ hotel?.contact || 'Non renseigné' }}</span>
+											</li>
+											<li class="mb-2">
+												<span class="fw-bold me-2">Gérant:</span>
+												<span>{{ hotel?.prenomGerant }} {{ hotel?.nomGerant }}</span>
+											</li>
+											<li class="mb-2">
+												<span class="fw-bold me-2">ID Gérant:</span>
+												<span>{{ hotel?.gerantTrackingId }}</span>
+											</li>
+											<li class="mb-2">
+												<span class="fw-bold me-2">ID:</span>
+												<span>{{ hotel?.trackingId }}</span>
+											</li>
+										</ul>
+									</div>
+								</div>
+							</div>
+							<!-- Card body END -->
+						</div>
+						<!-- About hotel START -->
+
+						<!-- Documents de licence -->
+						<div class="mb-4" *ngIf="hasLicenceDocuments()">
+							<h6 class="fw-bold mb-3">Documents de licence</h6>
+							<div class="row g-3">
+								<div class="col-md-6" *ngFor="let doc of hotel?.imagesLicenceExploitation">
+									<div class="card border">
+										<div class="card-body p-3">
+											<div class="d-flex align-items-center">
+												<div class="flex-shrink-0">
+													<i class="bi bi-file-earmark-pdf text-danger fs-4"></i>
+												</div>
+												<div class="flex-grow-1 ms-3">
+													<h6 class="mb-1">{{ getFileName(doc) }}</h6>
+													<p class="text-muted small mb-0">Document PDF</p>
+												</div>
+												<div class="flex-shrink-0">
+													<button class="btn btn-sm btn-outline-primary" (click)="openPdfInNewTab(doc)">
+														<i class="bi bi-eye me-1"></i>Voir
+													</button>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>	
+
+				<!-- Chambres START -->
+				<div class="tab-pane" id="tab-2">
+					<div class="vstack gap-5">
+						<!-- Chambres Header -->
+						<div class="d-flex justify-content-end align-items-center">
+							<button class="btn btn-primary" (click)="isAddingChambre = true">
+								<i class="fas fa-plus me-1"></i>Ajouter une chambre
+							</button>
+						</div>
+
+						<!-- Formulaire d'ajout de chambre START -->
+						<div class="card bg-transparent" *ngIf="isAddingChambre">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<h3 class="mb-0">Ajouter une nouvelle chambre</h3>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<form class="row g-3" [formGroup]="chambreForm" (ngSubmit)="addChambre()">
+									<div class="col-md-6">
+										<label for="chambreNumero" class="form-label">Numéro de chambre *</label>
+										<input type="number" class="form-control" id="chambreNumero" formControlName="numero" placeholder="Ex: 101, 205">
+									</div>
+									<div class="col-md-6">
+										<label for="chambreType" class="form-label">Type de chambre *</label>
+										<select class="form-select" id="chambreType" formControlName="type">
+											<option value="">Sélectionner un type</option>
+											<option value="standard">Chambre Standard</option>
+											<option value="deluxe">Chambre Deluxe</option>
+											<option value="suite">Suite</option>
+											<option value="presidentielle">Suite Présidentielle</option>
+											<option value="familiale">Chambre Familiale</option>
+											<option value="double">Chambre Double</option>
+											<option value="simple">Chambre Simple</option>
+											<option value="twin">Chambre Twin</option>
+											<option value="executive">Chambre Executive</option>
+											<option value="junior_suite">Junior Suite</option>
+										</select>
+									</div>
+									<div class="col-md-6">
+										<label for="chambrePrix" class="form-label">Prix par nuit (FCFA) *</label>
+										<input type="number" class="form-control" id="chambrePrix" formControlName="prixParNuit" placeholder="0">
+									</div>
+									<div class="col-md-6">
+										<label for="chambreCapacite" class="form-label">Capacité (personnes)</label>
+										<input type="number" class="form-control" id="chambreCapacite" formControlName="capacite" min="1" max="10" placeholder="2">
+									</div>
+									<div class="col-12">
+										<label for="chambreDescription" class="form-label">Description de la chambre</label>
+										<textarea class="form-control" id="chambreDescription" formControlName="description" rows="3" placeholder="Décrivez les caractéristiques de la chambre..."></textarea>
+									</div>
+									<div class="col-12">
+										<label for="chambreImages" class="form-label">Images de la chambre <span class="required">*</span></label>
+										<div class="file-upload">
+											<input type="file" 
+												id="chambreImages" 
+												accept="image/*" 
+												multiple 
+												(change)="onChambreImagesSelect($event)"
+												#chambreImagesInput>
+											<label for="chambreImages" class="file-upload-label">
+												<span class="upload-icon">{{ selectedChambreImages.length > 0 ? '✅' : '📷' }}</span>
+												{{ selectedChambreImages.length > 0 ? selectedChambreImages.length + ' image(s) sélectionnée(s)' : 'Cliquez pour sélectionner les images' }}
+											</label>
+										</div>
+										<div *ngIf="selectedChambreImages.length < 2" class="error-message">
+											Veuillez sélectionner au moins 2 images pour cette chambre
+										</div>
+									</div>
+
+									<!-- Prévisualisation des images -->
+									<div class="row g-2" *ngIf="selectedChambreImages.length > 0">
+										<div class="mb-3 col-md-12">
+											<div id="chambreImagesPreview" class="image-preview-container">
+												<div *ngFor="let image of selectedChambreImages; let i = index" class="image-preview-item">
+													<img [src]="image.preview" alt="Aperçu" class="preview-image">
+													<button type="button" class="remove-image" (click)="removeChambreImage(i)">×</button>
+													<div class="image-info">
+														<div class="image-name">{{ image.name }}</div>
+														<div class="image-size">{{ image.size }}</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="col-md-6">
+										<label for="chambreSurface" class="form-label">Surface (m²)</label>
+										<input type="number" class="form-control" id="chambreSurface" formControlName="surface" placeholder="25">
+									</div>
+									<div class="col-md-6">
+										<label for="chambreEtage" class="form-label">Étage</label>
+										<input type="number" class="form-control" id="chambreEtage" formControlName="etage" placeholder="1">
+									</div>
+									<div class="col-md-6">
+										<label for="chambreVue" class="form-label">Vue</label>
+										<select class="form-select" id="chambreVue" formControlName="vue">
+											<option value="">Sélectionner une vue</option>
+											<option value="mer">Vue sur mer</option>
+											<option value="montagne">Vue sur montagne</option>
+											<option value="ville">Vue sur ville</option>
+											<option value="jardin">Vue sur jardin</option>
+											<option value="piscine">Vue sur piscine</option>
+											<option value="cour">Vue sur cour</option>
+											<option value="aucune">Aucune vue particulière</option>
+										</select>
+									</div>
+									<div class="col-md-6">
+										<label for="chambreEtat" class="form-label">État de la chambre *</label>
+										<select class="form-select" id="chambreEtat" formControlName="etat">
+											<option value="">Sélectionner un état</option>
+											<option value="disponible">Disponible</option>
+											<option value="occupee">Occupée</option>
+											<option value="maintenance">En maintenance</option>
+											<option value="nettoyage">En nettoyage</option>
+											<option value="hors_service">Hors service</option>
+											<option value="reservee">Réservée</option>
+										</select>
+									</div>
+									<div class="col-12">
+										<div class="form-check">
+											<input class="form-check-input" type="checkbox" id="chambreWifi" formControlName="wifi">
+											<label class="form-check-label" for="chambreWifi">
+												<i class="fas fa-wifi me-2"></i>Wi-Fi gratuit
+											</label>
+										</div>
+									</div>
+									<div class="col-12">
+										<div class="d-flex gap-2">
+											<button type="submit" class="btn btn-primary" [disabled]="chambreForm.invalid || selectedChambreImages.length < 2">
+												<i class="fas fa-save me-2"></i>Enregistrer la chambre
+											</button>
+											<button type="button" class="btn btn-outline-secondary" (click)="cancelAddChambre()">
+												<i class="fas fa-times me-2"></i>Annuler
+											</button>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+						<!-- Formulaire d'ajout de chambre END -->
+
+						<!-- Liste des chambres START -->
+						<div class="card bg-transparent">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<div class="d-flex justify-content-between align-items-center">
+									<h3 class="mb-0">Chambres de l'hôtel</h3>
+									<span class="badge bg-primary">{{ hotelChambres.length }} chambre(s)</span>
+								</div>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<!-- Filtres START -->
+								<div class="row mb-4">
+									<div class="col-md-3">
+										<select class="form-select" id="filterChambreType">
+											<option value="">Tous les types</option>
+											<option value="standard">Chambre Standard</option>
+											<option value="deluxe">Chambre Deluxe</option>
+											<option value="suite">Suite</option>
+											<option value="presidentielle">Suite Présidentielle</option>
+											<option value="familiale">Chambre Familiale</option>
+											<option value="double">Chambre Double</option>
+											<option value="simple">Chambre Simple</option>
+											<option value="twin">Chambre Twin</option>
+											<option value="executive">Chambre Executive</option>
+											<option value="junior_suite">Junior Suite</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<select class="form-select" id="filterChambreEtat">
+											<option value="">Tous les états</option>
+											<option value="disponible">Disponible</option>
+											<option value="occupee">Occupée</option>
+											<option value="maintenance">En maintenance</option>
+											<option value="nettoyage">En nettoyage</option>
+											<option value="hors_service">Hors service</option>
+											<option value="reservee">Réservée</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<select class="form-select" id="filterChambreVue">
+											<option value="">Toutes les vues</option>
+											<option value="mer">Vue sur mer</option>
+											<option value="montagne">Vue sur montagne</option>
+											<option value="ville">Vue sur ville</option>
+											<option value="jardin">Vue sur jardin</option>
+											<option value="piscine">Vue sur piscine</option>
+											<option value="cour">Vue sur cour</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<input type="text" class="form-control" placeholder="Rechercher une chambre...">
+									</div>
+								</div>
+								<!-- Filtres END -->
+
+								<!-- Chambres Grid START -->
+								<div class="row g-4" *ngIf="hotelChambres.length > 0">
+									<div class="col-sm-6 col-lg-4 col-xl-3" *ngFor="let chambre of hotelChambres">
+										<div class="card shadow h-100">
+											<div class="position-relative">
+												<!-- Image -->
+												<img [src]="chambre.images && chambre.images.length > 0 ? chambre.images[0] : 'assets/images/category/directory/01.jpg'" 
+													 class="card-img-top" 
+													 alt="Chambre {{ chambre.numero }}"
+													 style="height: 200px; object-fit: cover;">
+												<!-- Overlay -->
+												<div class="card-img-overlay p-3 z-index-1">
+													<div class="badge text-bg-dark">
+														<i class="fas fa-bed fa-fw text-warning"></i> 
+														{{ getChambreTypeName(chambre.type) }}
+													</div>
+													<div class="badge" [ngClass]="{
+														'text-bg-success': chambre.etat === 'disponible',
+														'text-bg-warning': chambre.etat === 'reservee' || chambre.etat === 'nettoyage',
+														'text-bg-danger': chambre.etat === 'occupee' || chambre.etat === 'hors_service',
+														'text-bg-info': chambre.etat === 'maintenance'
+													}">
+														{{ getChambreEtatName(chambre.etat) }}
+													</div>
+												</div>
+											</div>	
+
+											<!-- Card body START -->
+											<div class="card-body">
+												<!-- Title -->
+												<h5 class="card-title me-2">
+													<a href="#" (click)="viewChambreDetails(chambre); $event.preventDefault()">
+														Chambre {{ chambre.numero }}
+													</a>
+												</h5>
+
+												<!-- Address and Contact -->
+												<ul class="list-group list-group-borderless mb-0">
+													<li class="list-group-item small pb-0">
+														<i class="fas fa-users fa-fw h6 small mb-0"></i> 
+														{{ chambre.capacite || 'Non spécifiée' }} personne(s)
+													</li>
+													<li class="list-group-item small pb-0">
+														<i class="fas fa-ruler-combined fa-fw h6 small mb-0"></i> 
+														{{ chambre.surface || 'Non spécifiée' }} m²
+													</li>
+													<li class="list-group-item small pb-0">
+														<i class="fas fa-layer-group fa-fw h6 small mb-0"></i> 
+														Étage {{ chambre.etage || 'Non spécifié' }}
+													</li>
+													<li class="list-group-item small pb-0" *ngIf="chambre.vue">
+														<i class="fas fa-eye fa-fw h6 small mb-0"></i> 
+														{{ getVueName(chambre.vue) }}
+													</li>
+													<li class="list-group-item small pb-0">
+														<i class="fas fa-money-bill-wave fa-fw h6 small mb-0"></i> 
+														{{ chambre.prixParNuit }} FCFA/nuit
+													</li>
+												</ul>
+											</div>
+											<!-- Card body END -->
+
+											<!-- Card footer START-->
+											<div class="card-footer border-top">
+												<!-- Buttons -->
+												<div class="d-flex justify-content-between align-items-center">
+													<a href="#" class="btn btn-link p-0 mb-0" (click)="viewChambreDetails(chambre); $event.preventDefault()">
+														Voir détails<i class="fas fa-arrow-right ms-1"></i>
+													</a>
+													<div class="dropdown">
+														<button class="btn btn-link p-0 mb-0" type="button" data-bs-toggle="dropdown">
+															<i class="fas fa-ellipsis-v"></i>
+														</button>
+														<ul class="dropdown-menu">
+															<li><a class="dropdown-item" href="#" (click)="editChambre(chambre); $event.preventDefault()"><i class="fas fa-edit me-2"></i>Modifier</a></li>
+															<li><a class="dropdown-item" href="#" (click)="viewChambreDetails(chambre); $event.preventDefault()"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
+															<li><hr class="dropdown-divider"></li>
+															<li><a class="dropdown-item text-danger" href="#" (click)="deleteChambre(chambre.trackingId); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+														</ul>
+													</div>
+												</div>
+											</div>
+											<!-- Card footer END -->
+										</div>
+									</div>
+								</div>
+								<!-- Chambres Grid END -->
+
+								<!-- Message si aucune chambre -->
+								<div class="text-center py-5" *ngIf="hotelChambres.length === 0">
+									<i class="fas fa-bed fs-1 text-muted mb-3"></i>
+									<h5 class="text-muted">Aucune chambre disponible</h5>
+									<p class="text-muted mb-4">Commencez par ajouter des chambres à votre hôtel pour proposer des hébergements à vos clients.</p>
+									<button class="btn btn-primary" (click)="isAddingChambre = true">
+										<i class="fas fa-plus me-2"></i>Ajouter la première chambre
+									</button>
+								</div>
+							</div>
+						</div>
+						<!-- Liste des chambres END -->
+					</div>
+				</div>
+
+				<!-- Services START -->
+				<div class="tab-pane" id="tab-3">
+					<div class="vstack gap-5">
+						<!-- Services Header -->
+						<div class="d-flex justify-content-end align-items-center">
+							<button class="btn btn-primary" (click)="isAddingService = true">
+								<i class="fas fa-plus me-1"></i>Ajouter un service
+							</button>
+						</div>
+
+						<!-- Formulaire d'ajout de service START -->
+						<div class="card bg-transparent" *ngIf="isAddingService">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<h3 class="mb-0">Ajouter un nouveau service</h3>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<form class="row g-3" [formGroup]="serviceForm" (ngSubmit)="addService()">
+									<div class="col-md-6">
+										<label for="serviceName" class="form-label">Nom du service *</label>
+										<input type="text" class="form-control" id="serviceName" formControlName="name" placeholder="Ex: Spa & Wellness">
+									</div>
+									<div class="col-md-6">
+										<label for="serviceCategory" class="form-label">Catégorie *</label>
+										<select class="form-select" id="serviceCategory" formControlName="category">
+											<option value="">Sélectionner une catégorie</option>
+											<option value="wellness">Bien-être & Spa</option>
+											<option value="restaurant">Restaurant & Bar</option>
+											<option value="transport">Transport</option>
+											<option value="business">Services d'affaires</option>
+											<option value="recreation">Loisirs & Divertissement</option>
+											<option value="concierge">Conciergerie</option>
+											<option value="other">Autre</option>
+										</select>
+									</div>
+									<div class="col-md-6">
+										<label for="servicePrice" class="form-label">Prix (FCFA)</label>
+										<input type="number" class="form-control" id="servicePrice" formControlName="price" placeholder="0">
+									</div>
+									<div class="col-md-6">
+										<label for="serviceDuration" class="form-label">Durée</label>
+										<input type="text" class="form-control" id="serviceDuration" formControlName="duration" placeholder="Ex: 1h30, 2h, Toute la journée">
+									</div>
+									<div class="col-12">
+										<label for="serviceDescription" class="form-label">Description du service</label>
+										<textarea class="form-control" id="serviceDescription" formControlName="description" rows="3" placeholder="Décrivez les détails du service..."></textarea>
+									</div>
+									<div class="col-md-6">
+										<label for="serviceAvailability" class="form-label">Disponibilité</label>
+										<select class="form-select" id="serviceAvailability" formControlName="availability">
+											<option value="24h">24h/24</option>
+											<option value="business">Heures d'ouverture</option>
+											<option value="custom">Personnalisé</option>
+										</select>
+									</div>
+									<div class="col-md-6">
+										<label for="serviceStatus" class="form-label">Statut</label>
+										<select class="form-select" id="serviceStatus" formControlName="status">
+											<option value="active">Actif</option>
+											<option value="inactive">Inactif</option>
+											<option value="maintenance">En maintenance</option>
+										</select>
+									</div>
+									<div class="col-12">
+										<div class="form-check">
+											<input class="form-check-input" type="checkbox" id="serviceReservation" formControlName="requiresReservation">
+											<label class="form-check-label" for="serviceReservation">
+												Nécessite une réservation préalable
+											</label>
+										</div>
+									</div>
+									<div class="col-12">
+										<button type="submit" class="btn btn-primary">
+											<i class="fas fa-plus me-2"></i>Ajouter le service
+										</button>
+										<button type="button" class="btn btn-outline-secondary ms-2" (click)="cancelAddService()">
+											<i class="fas fa-times me-2"></i>Annuler
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+						<!-- Formulaire d'ajout de service END -->
+
+						<!-- Liste des services START -->
+						<div class="card bg-transparent">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<div class="d-flex justify-content-between align-items-center">
+									<h3 class="mb-0">Services disponibles</h3>
+									<span class="badge bg-primary">{{ hotelServices.length }} service(s)</span>
+								</div>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<!-- Filtres START -->
+								<div class="row mb-4">
+									<div class="col-md-4">
+										<select class="form-select" id="filterCategory">
+											<option value="">Toutes les catégories</option>
+											<option value="wellness">Bien-être & Spa</option>
+											<option value="restaurant">Restaurant & Bar</option>
+											<option value="transport">Transport</option>
+											<option value="business">Services d'affaires</option>
+											<option value="recreation">Loisirs & Divertissement</option>
+											<option value="concierge">Conciergerie</option>
+										</select>
+									</div>
+									<div class="col-md-4">
+										<select class="form-select" id="filterStatus">
+											<option value="">Tous les statuts</option>
+											<option value="active">Actif</option>
+											<option value="inactive">Inactif</option>
+											<option value="maintenance">En maintenance</option>
+										</select>
+									</div>
+									<div class="col-md-4">
+										<input type="text" class="form-control" placeholder="Rechercher un service...">
+									</div>
+								</div>
+								<!-- Filtres END -->
+
+								<!-- Services Grid START -->
+								<div class="row g-4" *ngIf="hotelServices.length > 0">
+									<div class="col-md-6 col-lg-4" *ngFor="let service of hotelServices">
+										<div class="card h-100 border">
+											<div class="card-body d-flex flex-column">
+												<div class="d-flex justify-content-between align-items-start mb-3">
+													<div class="d-flex align-items-center">
+														<div class="bg-primary bg-opacity-10 rounded-2 p-2 me-3">
+															<i [class]="getServiceIcon(service.category) + ' text-primary'"></i>
+														</div>
+														<div>
+															<h6 class="card-title mb-1">{{ service.name }}</h6>
+															<span class="badge bg-secondary bg-opacity-10 text-secondary">{{ getCategoryName(service.category) }}</span>
+														</div>
+													</div>
+													<div class="dropdown">
+														<button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+															<i class="fas fa-ellipsis-v"></i>
+														</button>
+														<ul class="dropdown-menu">
+															<li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Modifier</a></li>
+															<li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
+															<li><hr class="dropdown-divider"></li>
+															<li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+														</ul>
+													</div>
+												</div>
+												
+												<p class="card-text text-muted small mb-3">{{ service.description }}</p>
+												
+												<div class="row g-2 mb-3">
+													<div class="col-6">
+														<small class="text-muted">Prix</small>
+														<div class="fw-bold">{{ service.price ? service.price + ' FCFA' : 'Gratuit' }}</div>
+													</div>
+													<div class="col-6">
+														<small class="text-muted">Durée</small>
+														<div class="fw-bold">{{ service.duration || 'Non spécifié' }}</div>
+													</div>
+												</div>
+
+												<!-- Badges et boutons poussés vers le bas -->
+												<div class="mt-auto">
+													<div class="d-flex justify-content-between align-items-center">
+														<span class="badge" [ngClass]="{
+															'bg-success': service.status === 'active',
+															'bg-secondary': service.status === 'inactive',
+															'bg-warning': service.status === 'maintenance'
+														}">
+															{{ service.status === 'active' ? 'Actif' : 
+															   service.status === 'inactive' ? 'Inactif' : 'Maintenance' }}
+														</span>
+														<div class="d-flex gap-2">
+															<button class="btn btn-sm btn-outline-primary" (click)="toggleServiceStatus(service)">
+																<i class="fas fa-power-off"></i>
+															</button>
+															<button class="btn btn-sm btn-outline-danger" (click)="deleteService(service.id!)">
+																<i class="fas fa-trash"></i>
+															</button>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<!-- Services Grid END -->
+
+								<!-- Message si aucun service -->
+								<div class="text-center py-5" *ngIf="hotelServices.length === 0">
+									<i class="fas fa-concierge-bell fs-1 text-muted mb-3"></i>
+									<h5 class="text-muted">Aucun service disponible</h5>
+									<p class="text-muted mb-4">Commencez par ajouter des services à votre hôtel pour améliorer l'expérience de vos clients.</p>
+									<button class="btn btn-primary">
+										<i class="fas fa-plus me-2"></i>Ajouter le premier service
+									</button>
+								</div>
+							</div>
+						</div>
+						<!-- Liste des services END -->
+					</div>
+				</div>
+
+				<!-- Équipements START -->
+				<div class="tab-pane" id="tab-4">
+					<div class="vstack gap-5">
+						<!-- Équipements Header -->
+						<div class="d-flex justify-content-end align-items-center">
+							<button class="btn btn-primary" (click)="isAddingEquipment = true">
+								<i class="fas fa-plus me-1"></i>Ajouter un équipement
+							</button>
+						</div>
+
+						<!-- Formulaire d'ajout d'équipement START -->
+						<div class="card bg-transparent" *ngIf="isAddingEquipment">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<h3 class="mb-0">Ajouter un nouvel équipement</h3>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<form class="row g-3" [formGroup]="equipmentForm" (ngSubmit)="addEquipment()">
+									<div class="col-md-6">
+										<label for="equipmentName" class="form-label">Nom de l'équipement *</label>
+										<input type="text" class="form-control" id="equipmentName" formControlName="name" placeholder="Ex: Télévision LED 55 pouces">
+									</div>
+									<div class="col-md-6">
+										<label for="equipmentCategory" class="form-label">Catégorie *</label>
+										<select class="form-select" id="equipmentCategory" formControlName="category">
+											<option value="">Sélectionner une catégorie</option>
+											<option value="room">Équipements de chambre</option>
+											<option value="common">Espaces communs</option>
+											<option value="recreation">Loisirs & Divertissement</option>
+											<option value="business">Services d'affaires</option>
+											<option value="safety">Sécurité & Sécurité</option>
+											<option value="kitchen">Cuisine & Restauration</option>
+											<option value="bathroom">Salle de bain</option>
+											<option value="other">Autre</option>
+										</select>
+									</div>
+									<div class="col-md-4">
+										<label for="equipmentQuantity" class="form-label">Quantité *</label>
+										<input type="number" class="form-control" id="equipmentQuantity" formControlName="quantity" min="1" placeholder="1">
+									</div>
+									<div class="col-md-4">
+										<label for="equipmentCondition" class="form-label">État *</label>
+										<select class="form-select" id="equipmentCondition" formControlName="condition">
+											<option value="excellent">Excellent</option>
+											<option value="good">Bon</option>
+											<option value="fair">Correct</option>
+											<option value="poor">Mauvais</option>
+											<option value="maintenance">En maintenance</option>
+										</select>
+									</div>
+									<div class="col-md-4">
+										<label for="equipmentStatus" class="form-label">Statut *</label>
+										<select class="form-select" id="equipmentStatus" formControlName="status">
+											<option value="active">Actif</option>
+											<option value="inactive">Inactif</option>
+											<option value="maintenance">En maintenance</option>
+											<option value="out_of_order">Hors service</option>
+										</select>
+									</div>
+									<div class="col-md-6">
+										<label for="equipmentLocation" class="form-label">Localisation</label>
+										<input type="text" class="form-control" id="equipmentLocation" formControlName="location" placeholder="Ex: Chambre 101, Hall principal">
+									</div>
+									<div class="col-md-6">
+										<label for="equipmentBrand" class="form-label">Marque</label>
+										<input type="text" class="form-control" id="equipmentBrand" formControlName="brand" placeholder="Ex: Samsung, LG, Bosch">
+									</div>
+									<div class="col-md-6">
+										<label for="equipmentModel" class="form-label">Modèle</label>
+										<input type="text" class="form-control" id="equipmentModel" formControlName="model" placeholder="Ex: UN55TU8000FXZA">
+									</div>
+									<div class="col-md-6">
+										<label for="equipmentPurchaseDate" class="form-label">Date d'achat</label>
+										<input type="date" class="form-control" id="equipmentPurchaseDate" formControlName="purchaseDate">
+									</div>
+									<div class="col-12">
+										<label for="equipmentDescription" class="form-label">Description de l'équipement</label>
+										<textarea class="form-control" id="equipmentDescription" formControlName="description" rows="3" placeholder="Décrivez les caractéristiques et spécifications de l'équipement..."></textarea>
+									</div>
+									<div class="col-12">
+										<button type="submit" class="btn btn-primary">
+											<i class="fas fa-plus me-2"></i>Ajouter l'équipement
+										</button>
+										<button type="button" class="btn btn-outline-secondary ms-2" (click)="cancelAddEquipment()">
+											<i class="fas fa-times me-2"></i>Annuler
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+						<!-- Formulaire d'ajout d'équipement END -->
+
+						<!-- Liste des équipements START -->
+						<div class="card bg-transparent">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<div class="d-flex justify-content-between align-items-center">
+									<h3 class="mb-0">Équipements disponibles</h3>
+									<span class="badge bg-primary">{{ hotelEquipments.length }} équipement(s)</span>
+								</div>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<!-- Filtres START -->
+								<div class="row mb-4">
+									<div class="col-md-3">
+										<select class="form-select" id="filterEquipmentCategory">
+											<option value="">Toutes les catégories</option>
+											<option value="room">Équipements de chambre</option>
+											<option value="common">Espaces communs</option>
+											<option value="recreation">Loisirs & Divertissement</option>
+											<option value="business">Services d'affaires</option>
+											<option value="safety">Sécurité & Sécurité</option>
+											<option value="kitchen">Cuisine & Restauration</option>
+											<option value="bathroom">Salle de bain</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<select class="form-select" id="filterEquipmentStatus">
+											<option value="">Tous les statuts</option>
+											<option value="active">Actif</option>
+											<option value="inactive">Inactif</option>
+											<option value="maintenance">En maintenance</option>
+											<option value="out_of_order">Hors service</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<select class="form-select" id="filterEquipmentCondition">
+											<option value="">Tous les états</option>
+											<option value="excellent">Excellent</option>
+											<option value="good">Bon</option>
+											<option value="fair">Correct</option>
+											<option value="poor">Mauvais</option>
+											<option value="maintenance">En maintenance</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<input type="text" class="form-control" placeholder="Rechercher un équipement...">
+									</div>
+								</div>
+								<!-- Filtres END -->
+
+								<!-- Équipements Grid START -->
+								<div class="row g-4" *ngIf="hotelEquipments.length > 0">
+									<div class="col-md-6 col-lg-4" *ngFor="let equipment of hotelEquipments">
+										<div class="card h-100 border">
+											<div class="card-body d-flex flex-column">
+												<div class="d-flex justify-content-between align-items-start mb-3">
+													<div class="d-flex align-items-center">
+														<div class="bg-primary bg-opacity-10 rounded-2 p-2 me-3">
+															<i [class]="getEquipmentIcon(equipment.category) + ' text-primary'"></i>
+														</div>
+														<div>
+															<h6 class="card-title mb-1">{{ equipment.name }}</h6>
+															<span class="badge bg-secondary bg-opacity-10 text-secondary">{{ getEquipmentCategoryName(equipment.category) }}</span>
+														</div>
+													</div>
+													<div class="dropdown">
+														<button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+															<i class="fas fa-ellipsis-v"></i>
+														</button>
+														<ul class="dropdown-menu">
+															<li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Modifier</a></li>
+															<li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
+															<li><hr class="dropdown-divider"></li>
+															<li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+														</ul>
+													</div>
+												</div>
+												
+												<p class="card-text text-muted small mb-3">{{ equipment.description || 'Aucune description disponible' }}</p>
+												
+												<div class="row g-2 mb-3">
+													<div class="col-6">
+														<small class="text-muted">Quantité</small>
+														<div class="fw-bold">{{ equipment.quantity }} unité(s)</div>
+													</div>
+													<div class="col-6">
+														<small class="text-muted">Localisation</small>
+														<div class="fw-bold">{{ equipment.location || 'Non spécifiée' }}</div>
+													</div>
+												</div>
+
+												<div class="row g-2 mb-3">
+													<div class="col-6">
+														<small class="text-muted">Marque</small>
+														<div class="fw-bold">{{ equipment.brand || 'Non spécifiée' }}</div>
+													</div>
+													<div class="col-6">
+														<small class="text-muted">Modèle</small>
+														<div class="fw-bold">{{ equipment.model || 'Non spécifié' }}</div>
+													</div>
+												</div>
+
+												<!-- Badges et boutons poussés vers le bas -->
+												<div class="mt-auto">
+													<div class="d-flex justify-content-between align-items-center mb-2">
+														<span class="badge" [ngClass]="{
+															'bg-success': equipment.status === 'active',
+															'bg-secondary': equipment.status === 'inactive',
+															'bg-warning': equipment.status === 'maintenance',
+															'bg-danger': equipment.status === 'out_of_order'
+														}">
+															{{ equipment.status === 'active' ? 'Actif' : 
+															   equipment.status === 'inactive' ? 'Inactif' : 
+															   equipment.status === 'maintenance' ? 'Maintenance' : 'Hors service' }}
+														</span>
+														<span class="badge" [ngClass]="{
+															'bg-success': equipment.condition === 'excellent',
+															'bg-info': equipment.condition === 'good',
+															'bg-warning': equipment.condition === 'fair',
+															'bg-danger': equipment.condition === 'poor',
+															'bg-secondary': equipment.condition === 'maintenance'
+														}">
+															{{ equipment.condition === 'excellent' ? 'Excellent' : 
+															   equipment.condition === 'good' ? 'Bon' : 
+															   equipment.condition === 'fair' ? 'Correct' : 
+															   equipment.condition === 'poor' ? 'Mauvais' : 'Maintenance' }}
+														</span>
+													</div>
+
+													<div class="d-flex gap-2">
+														<button class="btn btn-sm btn-outline-primary" (click)="toggleEquipmentStatus(equipment)">
+															<i class="fas fa-power-off"></i>
+														</button>
+														<button class="btn btn-sm btn-outline-warning" (click)="markForMaintenance(equipment)">
+															<i class="fas fa-tools"></i>
+														</button>
+														<button class="btn btn-sm btn-outline-danger" (click)="deleteEquipment(equipment.id!)">
+															<i class="fas fa-trash"></i>
+														</button>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<!-- Équipements Grid END -->
+
+								<!-- Message si aucun équipement -->
+								<div class="text-center py-5" *ngIf="hotelEquipments.length === 0">
+									<i class="fas fa-wifi fs-1 text-muted mb-3"></i>
+									<h5 class="text-muted">Aucun équipement disponible</h5>
+									<p class="text-muted mb-4">Commencez par ajouter des équipements à votre hôtel pour améliorer l'expérience de vos clients.</p>
+									<button class="btn btn-primary">
+										<i class="fas fa-plus me-2"></i>Ajouter le premier équipement
+									</button>
+								</div>
+							</div>
+						</div>
+						<!-- Liste des équipements END -->
+					</div>
+				</div>
+
+				<!-- Réservations START -->
+				<div class="tab-pane" id="tab-5">
+					<div class="vstack gap-5">
+						<div class="row mt-3 mb-3">
+							<div class="col-12">
+								<h1 class="fs-4 mb-0"><i class="bi bi-bookmark-heart fa-fw me-1"></i>Réservations : chambres</h1>
+							</div>
+						</div>
+		
+						<div class="row">
+							<div class="col-12">
+								<div class="card border">
+									<!-- Card header START -->
+									<div class="card-header border-bottom">
+										<h5 class="card-header-title">Bookings<span class="badge bg-primary bg-opacity-10 text-primary ms-2">20 Rooms</span></h5>
+									</div>
+									<!-- Card header END -->
+				
+									<!-- Card body START -->
+									<div class="card-body">
+										<!-- Search and select START -->
+										<div class="row g-3 align-items-center justify-content-between mb-3">
+											<!-- Search -->
+											<div class="col-md-8">
+												<form class="rounded position-relative">
+													<input class="form-control pe-5" type="search" placeholder="Search" aria-label="Search">
+													<button class="btn border-0 px-3 py-0 position-absolute top-50 end-0 translate-middle-y" type="submit"><i class="fas fa-search fs-6"></i></button>
+												</form>
+											</div>
+				
+											<!-- Select option -->
+											<div class="col-md-3">
+												<!-- Short by filter -->
+												<form>
+													<select class="form-select js-choice" aria-label=".form-select-sm">
+														<option value="">Sort by</option>
+														<option>Free</option>
+														<option>Newest</option>
+														<option>Oldest</option>
+													</select>
+												</form>
+											</div>
+										</div>
+										<!-- Search and select END -->
+				
+										<!-- Hotel room list START -->
+										<div class="table-responsive border-0">
+											<table class="table align-middle p-4 mb-0 table-hover table-shrink">
+												<!-- Table head -->
+												<thead class="table-light">
+													<tr>
+														<th scope="col" class="border-0 rounded-start">#</th>
+														<th scope="col" class="border-0">Name</th>
+														<th scope="col" class="border-0">Type</th>
+														<th scope="col" class="border-0">Date</th>
+														<th scope="col" class="border-0">Status</th>
+														<th scope="col" class="border-0">Payment</th>
+														<th scope="col" class="border-0 rounded-end">Action</th>
+													</tr>
+												</thead>
+				
+												<!-- Table body START -->
+												<tbody class="border-top-0">
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">01</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Deluxe Pool View</a></h6> </td>
+														<td> With Breakfast </td>
+														<td> <h6 class="mb-0 fw-light">Nov 22 - 25</h6> </td>
+														<td> <div class="badge text-bg-success">Booked</div> </td>
+														<td> <div class="badge bg-success bg-opacity-10 text-success">Full payment</div> </td> 
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">02</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Deluxe Pool View with Breakfast</a></h6> </td>
+														<td> Free Cancellation | Breakfast only </td>
+														<td> <h6 class="mb-0 fw-light">Nov 24 - 28</h6> </td>
+														<td> <div class="badge text-bg-success">Booked</div> </td>
+														<td> <div class="badge bg-orange bg-opacity-10 text-orange">On Property</div> </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">03</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Luxury Room with Balcony</a></h6> </td>
+														<td> Free Cancellation | Breakfast + Lunch/Dinner </td>
+														<td> <h6 class="mb-0 fw-light">Nov 24 - 28</h6> </td>
+														<td> <div class="badge text-bg-info">Reserved</div> </td>
+														<td> <div class="badge bg-info bg-opacity-10 text-info">Half Payment</div> </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">04</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Deluxe Room Twin Bed With Balcony</a></h6> </td>
+														<td> Free Cancellation </td>
+														<td> <h6 class="mb-0 fw-light">Nov 28 - 30</h6> </td>
+														<td> <div class="badge text-bg-success">Booked</div> </td>
+														<td> <div class="badge bg-success bg-opacity-10 text-success">Full Payment</div> </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">05</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Deluxe Room Twin Bed With Balcony</a></h6> </td>
+														<td> Free Cancellation | Breakfast only </td>
+														<td> - </td>
+														<td> <div class="badge text-bg-warning">Available</div> </td>
+														<td> - </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">06</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Premium Room With Balcony</a></h6> </td>
+														<td> Free Cancellation | Breakfast only </td>
+														<td> <h6 class="mb-0 fw-light">Nov 14 - 18</h6> </td>
+														<td> <div class="badge text-bg-danger">Cancel</div> </td>
+														<td> - </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">07</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Deluxe Room King Bed with Balcony</a></h6> </td>
+														<td> Free Cancellation </td>
+														<td> <h6 class="mb-0 fw-light">Nov 28 - 30</h6> </td>
+														<td> <div class="badge text-bg-info">Reserved</div> </td>
+														<td> <div class="badge bg-success bg-opacity-10 text-success">Full Payment</div> </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">08</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Superior Room</a></h6> </td>
+														<td> With Breakfast </td>
+														<td> <h6 class="mb-0 fw-light">Nov 22 - 25</h6> </td>
+														<td> <div class="badge text-bg-success">Booked</div> </td>
+														<td> <div class="badge bg-success bg-opacity-10 text-success">Full payment</div> </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">09</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Studio Suite King</a></h6> </td>
+														<td> Free Cancellation | Breakfast only </td>
+														<td> <h6 class="mb-0 fw-light">Nov 21 - 24</h6> </td>
+														<td> <div class="badge text-bg-info">Reserved</div> </td>
+														<td> <div class="badge bg-info bg-opacity-10 text-info">Half payment</div> </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+				
+													<!-- Table item -->
+													<tr>
+														<td> <h6 class="mb-0">10</h6> </td>
+														<td> <h6 class="mb-0"><a href="#">Rock Family Suite</a></h6> </td>
+														<td> Free Cancellation | Breakfast + Lunch/Dinner </td>
+														<td> <h6 class="mb-0 fw-light">Dec 02 - 06</h6> </td>
+														<td> <div class="badge text-bg-success">Booked</div> </td>
+														<td> <div class="badge bg-success bg-opacity-10 text-success">Full payment</div> </td>
+														<td> <a href="#" class="btn btn-sm btn-light mb-0">View</a> </td>
+													</tr>
+												</tbody>
+												<!-- Table body END -->
+											</table>
+										</div>
+										<!-- Hotel room list END -->
+									</div>
+									<!-- Card body END -->
+				
+									<!-- Card footer START -->
+									<div class="card-footer pt-0">
+										<!-- Pagination and content -->
+										<div class="d-sm-flex justify-content-sm-between align-items-sm-center">
+											<!-- Content -->
+											<p class="mb-sm-0 text-center text-sm-start">Showing 1 to 8 of 20 entries</p>
+											<!-- Pagination -->
+											<nav class="mb-sm-0 d-flex justify-content-center" aria-label="navigation">
+												<ul class="pagination pagination-sm pagination-primary-soft mb-0">
+													<li class="page-item disabled">
+														<a class="page-link" href="#" tabindex="-1">Prev</a>
+													</li>
+													<li class="page-item"><a class="page-link" href="#">1</a></li>
+													<li class="page-item active"><a class="page-link" href="#">2</a></li>
+													<li class="page-item disabled"><a class="page-link" href="#">..</a></li>
+													<li class="page-item"><a class="page-link" href="#">15</a></li>
+													<li class="page-item">
+														<a class="page-link" href="#">Next</a>
+													</li>
+												</ul>
+											</nav>
+										</div>
+									</div>
+									<!-- Card footer END -->
+								</div>
+							</div>
+						 </div>
+					</div>
+				</div>
+
+				<!-- Politiques START -->
+				<div class="tab-pane" id="tab-6">
+					<div class="vstack gap-5">
+						<!-- Politiques Header -->
+						<div class="d-flex justify-content-end align-items-center">
+							<button class="btn btn-primary" (click)="isAddingPolicy = true">
+								<i class="fas fa-plus me-1"></i>Ajouter une politique
+							</button>
+						</div>
+
+						<!-- Formulaire d'ajout de politique START -->
+						<div class="card bg-transparent" *ngIf="isAddingPolicy">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<h3 class="mb-0">Ajouter une nouvelle politique</h3>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<form class="row g-3" [formGroup]="policyForm" (ngSubmit)="addPolicy()">
+									<div class="col-md-6">
+										<label for="policyTitle" class="form-label">Titre de la politique *</label>
+										<input type="text" class="form-control" id="policyTitle" formControlName="title" placeholder="Ex: Politique d'annulation">
+									</div>
+									<div class="col-md-6">
+										<label for="policyCategory" class="form-label">Catégorie *</label>
+										<select class="form-select" id="policyCategory" formControlName="category">
+											<option value="">Sélectionner une catégorie</option>
+											<option value="cancellation">Politique d'annulation</option>
+											<option value="checkin_checkout">Check-in / Check-out</option>
+											<option value="payment">Politique de paiement</option>
+											<option value="guest_behavior">Comportement des invités</option>
+											<option value="pet_policy">Politique des animaux</option>
+											<option value="smoking">Politique de non-fumeur</option>
+											<option value="age_restriction">Restrictions d'âge</option>
+											<option value="other">Autre</option>
+										</select>
+									</div>
+									<div class="col-12">
+										<label for="policyDescription" class="form-label">Description courte *</label>
+										<input type="text" class="form-control" id="policyDescription" formControlName="description" placeholder="Résumé de la politique en une phrase">
+									</div>
+									<div class="col-md-6">
+										<label for="policyPriority" class="form-label">Priorité *</label>
+										<select class="form-select" id="policyPriority" formControlName="priority">
+											<option value="low">Faible</option>
+											<option value="medium">Moyenne</option>
+											<option value="high">Élevée</option>
+											<option value="critical">Critique</option>
+										</select>
+									</div>
+									<div class="col-md-6">
+										<label for="policyApplicableTo" class="form-label">Applicable à *</label>
+										<select class="form-select" id="policyApplicableTo" formControlName="applicableTo">
+											<option value="all_guests">Tous les invités</option>
+											<option value="domestic_guests">Invités nationaux</option>
+											<option value="international_guests">Invités internationaux</option>
+											<option value="group_bookings">Réservations de groupe</option>
+											<option value="corporate_bookings">Réservations d'entreprise</option>
+										</select>
+									</div>
+									<div class="col-md-6">
+										<label for="policyEffectiveDate" class="form-label">Date d'entrée en vigueur</label>
+										<input type="date" class="form-control" id="policyEffectiveDate" formControlName="effectiveDate">
+									</div>
+									<div class="col-md-6">
+										<label for="policyExpiryDate" class="form-label">Date d'expiration</label>
+										<input type="date" class="form-control" id="policyExpiryDate" formControlName="expiryDate">
+									</div>
+									<div class="col-12">
+										<label for="policyContent" class="form-label">Contenu détaillé de la politique *</label>
+										<textarea class="form-control" id="policyContent" formControlName="content" rows="6" placeholder="Décrivez en détail les termes et conditions de cette politique..."></textarea>
+									</div>
+									<div class="col-md-6">
+										<div class="form-check">
+											<input class="form-check-input" type="checkbox" id="policyActive" formControlName="isActive">
+											<label class="form-check-label" for="policyActive">
+												Politique active
+											</label>
+										</div>
+									</div>
+									<div class="col-md-6">
+										<div class="form-check">
+											<input class="form-check-input" type="checkbox" id="policyMandatory" formControlName="isMandatory">
+											<label class="form-check-label" for="policyMandatory">
+												Politique obligatoire
+											</label>
+										</div>
+									</div>
+									<div class="col-12">
+										<button type="submit" class="btn btn-primary">
+											<i class="fas fa-plus me-2"></i>Ajouter la politique
+										</button>
+										<button type="button" class="btn btn-outline-secondary ms-2" (click)="cancelAddPolicy()">
+											<i class="fas fa-times me-2"></i>Annuler
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+						<!-- Formulaire d'ajout de politique END -->
+
+						<!-- Liste des politiques START -->
+						<div class="card bg-transparent">
+							<div class="card-header border-bottom bg-transparent px-0 pt-0">
+								<div class="d-flex justify-content-between align-items-center">
+									<h3 class="mb-0">Politiques de l'hôtel</h3>
+									<span class="badge bg-primary">{{ hotelPolicies.length }} politique(s)</span>
+								</div>
+							</div>
+							<div class="card-body pt-4 p-0">
+								<!-- Filtres START -->
+								<div class="row mb-4">
+									<div class="col-md-3">
+										<select class="form-select" id="filterPolicyCategory">
+											<option value="">Toutes les catégories</option>
+											<option value="cancellation">Politique d'annulation</option>
+											<option value="checkin_checkout">Check-in / Check-out</option>
+											<option value="payment">Politique de paiement</option>
+											<option value="guest_behavior">Comportement des invités</option>
+											<option value="pet_policy">Politique des animaux</option>
+											<option value="smoking">Politique de non-fumeur</option>
+											<option value="age_restriction">Restrictions d'âge</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<select class="form-select" id="filterPolicyStatus">
+											<option value="">Tous les statuts</option>
+											<option value="active">Actives</option>
+											<option value="inactive">Inactives</option>
+											<option value="mandatory">Obligatoires</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<select class="form-select" id="filterPolicyPriority">
+											<option value="">Toutes les priorités</option>
+											<option value="critical">Critique</option>
+											<option value="high">Élevée</option>
+											<option value="medium">Moyenne</option>
+											<option value="low">Faible</option>
+										</select>
+									</div>
+									<div class="col-md-3">
+										<input type="text" class="form-control" placeholder="Rechercher une politique...">
+									</div>
+								</div>
+								<!-- Filtres END -->
+
+								<!-- Politiques Grid START -->
+								<div class="row g-4" *ngIf="hotelPolicies.length > 0">
+									<div class="col-lg-6" *ngFor="let policy of hotelPolicies">
+										<div class="card h-100 border">
+											<div class="card-body d-flex flex-column">
+												<div class="d-flex justify-content-between align-items-start mb-3">
+													<div class="d-flex align-items-center">
+														<div class="bg-primary bg-opacity-10 rounded-2 p-2 me-3">
+															<i [class]="getPolicyIcon(policy.category) + ' text-primary'"></i>
+														</div>
+														<div>
+															<h6 class="card-title mb-1">{{ policy.title }}</h6>
+															<span class="badge bg-secondary bg-opacity-10 text-secondary">{{ getPolicyCategoryName(policy.category) }}</span>
+														</div>
+													</div>
+													<div class="dropdown">
+														<button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+															<i class="fas fa-ellipsis-v"></i>
+														</button>
+														<ul class="dropdown-menu">
+															<li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Modifier</a></li>
+															<li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
+															<li><hr class="dropdown-divider"></li>
+															<li><a class="dropdown-item text-danger" href="#" (click)="deletePolicy(policy.id!); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+														</ul>
+													</div>
+												</div>
+												
+												<p class="card-text text-muted small mb-3">{{ policy.description }}</p>
+												
+												<div class="row g-2 mb-3">
+													<div class="col-6">
+														<small class="text-muted">Priorité</small>
+														<div class="fw-bold">{{ getPriorityName(policy.priority) }}</div>
+													</div>
+													<div class="col-6">
+														<small class="text-muted">Applicable à</small>
+														<div class="fw-bold">{{ getApplicableToName(policy.applicableTo) }}</div>
+													</div>
+												</div>
+
+												<!-- Badges et boutons poussés vers le bas -->
+												<div class="mt-auto">
+													<div class="d-flex justify-content-between align-items-center">
+														<div>
+															<span class="badge" [ngClass]="{
+																'bg-success': policy.isActive,
+																'bg-secondary': !policy.isActive
+															}">
+																{{ policy.isActive ? 'Active' : 'Inactive' }}
+															</span>
+															<span class="badge bg-warning ms-1" *ngIf="policy.isMandatory">Obligatoire</span>
+															<span class="badge" [ngClass]="{
+																'bg-danger': policy.priority === 'high',
+																'bg-warning': policy.priority === 'medium',
+																'bg-info': policy.priority === 'low'
+															}">
+																{{ getPriorityName(policy.priority) }}
+															</span>
+														</div>
+														<div class="d-flex gap-2">
+															<button class="btn btn-sm btn-outline-primary" (click)="togglePolicyStatus(policy)">
+																<i class="fas fa-power-off"></i>
+															</button>
+															<button class="btn btn-sm btn-outline-warning" (click)="toggleMandatoryStatus(policy)">
+																<i class="fas fa-exclamation-triangle"></i>
+															</button>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<!-- Politiques Grid END -->
+
+								<!-- Message si aucune politique -->
+								<div class="text-center py-5" *ngIf="hotelPolicies.length === 0">
+									<i class="fas fa-file-contract fs-1 text-muted mb-3"></i>
+									<h5 class="text-muted">Aucune politique disponible</h5>
+									<p class="text-muted mb-4">Commencez par ajouter des politiques à votre hôtel pour définir les règles et conditions.</p>
+									<button class="btn btn-primary" (click)="isAddingPolicy = true">
+										<i class="fas fa-plus me-2"></i>Ajouter la première politique
+									</button>
+								</div>
+							</div>
+						</div>
+						<!-- Liste des politiques END -->
+					</div>
+				</div>
+			</div>
+			<!-- Content END -->
+		</div> <!-- Row END -->
+	</div>
+</section>
+
+
