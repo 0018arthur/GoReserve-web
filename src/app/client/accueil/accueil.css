@@ -1,0 +1,67 @@
+/* Styles pour les contrôles des sliders tiny-slider */
+
+.tiny-slider-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.tiny-slider-controls button {
+  background: var(--bs-primary);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tiny-slider-controls button:hover {
+  background: var(--bs-primary-dark, #0056b3);
+  transform: scale(1.1);
+}
+
+.tiny-slider-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tiny-slider-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.tiny-slider-nav button {
+  background: var(--bs-secondary);
+  border: none;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tiny-slider-nav button.tns-nav-active {
+  background: var(--bs-primary);
+  transform: scale(1.2);
+}
+
+/* Responsive pour les contrôles */
+@media (max-width: 768px) {
+  .tiny-slider-controls {
+    margin-top: 1.5rem;
+  }
+  
+  .tiny-slider-controls button {
+    width: 35px;
+    height: 35px;
+  }
+}

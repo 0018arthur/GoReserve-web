@@ -1,0 +1,141 @@
+<div class="page-content-wrapper p-xxl-4">
+	
+    <!-- Title -->
+    <div class="row">
+        <div class="col-12 mb-4 mb-sm-5">
+            <div class="d-sm-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-3 mb-sm-0">Liste des livreurs</h1>	
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and select START -->
+    <div class="row g-3 align-items-center justify-content-between mb-5">
+        <!-- Search -->
+        <div class="col-md-8">
+            <form class="rounded position-relative">
+                <input class="form-control pe-5" type="search" placeholder="Search" aria-label="Search">
+                <button class="btn border-0 px-3 py-0 position-absolute top-50 end-0 translate-middle-y" type="submit"><i class="fas fa-search fs-6"></i></button>
+            </form>
+        </div>
+
+        <!-- Select option -->
+        <div class="col-md-3">
+            <!-- Short by filter -->
+            <form>
+                <select class="form-select js-choice" aria-label=".form-select-sm" [(ngModel)]="filtre" name="filtre" (ngModelChange)="onFiltreChange($event)">
+                    <option [ngValue]="'TOUT'">Tout</option>
+                    <option [ngValue]="'EN_ATTENTE'">En Attente</option>
+                    <option [ngValue]="'VALIDE'">Validé</option>
+                </select>
+            </form>
+        </div>
+    </div>
+    <!-- Search and select END -->
+
+    <!-- agent list START -->
+    <div class="row g-4">
+
+        <!-- Card item -->
+        <div *ngIf="oLivreurs.length === 0" class="text-center w-100" style="margin-top: 130px; font-size: 20px; margin-bottom: 130px;">
+            <p class="text-muted">Aucun livreur enregistré.</p>
+        </div>
+
+        <!-- Etat vide quand le filtre ne retourne rien -->
+        <div *ngIf="oLivreurs.length > 0 && oLivreursAffiches.length === 0" class="text-center w-100" style="margin-top: 130px; font-size: 20px; margin-bottom: 130px;">
+            <p class="text-muted">Aucune ressource trouvée pour ce filtre.</p>
+        </div>
+         
+        <div class="col-md-6 col-lg-4 col-xxl-3" *ngFor="let livreur of oLivreursAffiches">
+            <div class="card border h-100">
+                <!-- Dropdown button -->
+                <div class="dropdown position-absolute top-0 end-0 m-3">
+                    <a href="#" class="btn btn-sm btn-light btn-round small mb-0" role="button" id="dropdownShare3" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-three-dots fa-fw"></i>
+                    </a>
+                    <!-- dropdown button -->
+                    <ul class="dropdown-menu dropdown-w-sm dropdown-menu-end min-w-auto shadow rounded" aria-labelledby="dropdownShare3">
+                        <li *ngIf="livreur.role=='CLIENT' && livreur.soumisFormulaireDemande && livreur.typeDeDemande=='LIVREUR'" ><a class="dropdown-item" href="javascript:void(0);" (click)="validerLivreur(livreur.trackingId)"><i class="bi bi-patch-check-fill fa-fw me-2 text-success"></i>Valider</a></li>
+                        <li *ngIf="livreur.role=='CLIENT' && livreur.soumisFormulaireDemande && livreur.typeDeDemande=='LIVREUR'"><a class="dropdown-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Rejeter" data-bs-toggle="modal" data-bs-target="#RaisonDuRejetLivreur" (click)="getTrackingIdLivreurModalRefus(livreur.trackingId)" href="#"><i class="bi bi-patch-minus-fill fa-fw me-2 text-danger"></i>Rejeter</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-pencil-square fa-fw me-2 text-primary"></i>Modifier</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-trash fa-fw me-2 text-danger"></i>Supprimer</a></li>
+                    </ul>
+                </div>
+                <!-- Card body -->
+                <div class="card-body text-center pb-0">
+                    <!-- Avatar Image -->
+                    <div class="avatar avatar-xl flex-shrink-0 mb-3">
+                        <div class="avatar-img rounded-circle bg-primary bg-opacity-10"><span class="text-primary position-absolute top-50 start-50 translate-middle fw-bold">{{ livreur.nom[0] | uppercase }}{{ livreur.prenom[0] | uppercase }}</span></div>
+                    </div>
+                    <!-- Title -->
+                    <h5 class="mb-1">{{livreur.nom | uppercase}} {{livreur.prenom}}</h5>
+                    <small><i class="bi bi-geo-alt me-1"></i>{{livreur.adresse}}</small>
+                    <!-- Info and rating -->
+                    <div *ngIf="livreur.role=='CLIENT' && livreur.soumisFormulaireDemande && livreur.typeDeDemande=='LIVREUR'" class="d-flex justify-content-between mt-3">
+                        <h6 class="mb-0 small"><span class="fw-light">Statut :</span> EN ATTENTE DE VALIDATION<i class="bi bi-patch-exclamation-fill text-danger ms-2"></i></h6>
+                    </div>
+                    <div *ngIf="livreur.role=='LIVREUR'" class=" mt-3">
+                        <h6 class="mb-0 small"><span class="fw-light">Statut :</span> VALIDE<i class="bi bi-patch-check-fill text-success ms-2"></i></h6>
+                    </div>
+                </div>
+                <!-- card footer -->
+                <div class="card-footer d-flex gap-3 align-items-center">
+                    <a [routerLink]="['/admin/gestion-des-utilisateurs/livreurs/detail', livreur.trackingId]" class="btn btn-sm btn-primary-soft mb-0 w-100">Voir detail</a>
+                    <a href="#" class="btn btn-sm btn-light flex-shrink-0 mb-0"><i class="bi bi-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- agent list END -->
+
+    <div class="modal fade" id="RaisonDuRejetLivreur" tabindex="-1" aria-labelledby="RaisonDuRejetLivreurLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="RaisonDuRejetLivreurLabel">Raison du Rejet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                    <div class="modal-body p-3">
+                        <div>
+                            <label for="message" class="form-label">Message</label>
+                            <textarea 
+                            id="message" 
+                            name="message" 
+                            [(ngModel)]="oNotificationRequest.message"
+                            class="form-control"
+                            #message="ngModel"
+                            required
+                            rows="4"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                        <button class="btn btn-submit btn-success" data-bs-dismiss="modal" (click)="rejeterLivreur(selectedLivreurTrackingId)" [disabled]="message.invalid">Confirmer le rejet</button>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination START -->
+    <div *ngIf="oLivreurs.length > 0" class="d-sm-flex justify-content-sm-between align-items-sm-center mt-4">
+        <!-- Content -->
+        <p class="mb-sm-0 text-center text-sm-start">Showing 1 to 8 of 20 entries</p>
+        <!-- Pagination -->
+        <nav class="mb-sm-0 d-flex justify-content-center" aria-label="navigation">
+            <ul class="pagination pagination-sm pagination-primary-soft mb-0">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">Prev</a>
+                </li>
+                <li class="page-item"><a class="page-link" href="#">1</a></li>
+                <li class="page-item active"><a class="page-link" href="#">2</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#">..</a></li>
+                <li class="page-item"><a class="page-link" href="#">15</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <!-- Pagination END -->
+
+</div>
