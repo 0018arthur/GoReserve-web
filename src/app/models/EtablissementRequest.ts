@@ -5,4 +5,5 @@ export interface EtablissementRequest {
   localisation: string;
   contact: string;
   gerantTrackingId: string;
+  reservationTable: boolean;
 }

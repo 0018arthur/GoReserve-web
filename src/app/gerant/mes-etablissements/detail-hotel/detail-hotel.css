@@ -133,6 +133,89 @@
     }
 }
 
+/* Styles pour le carousel personnalisé */
+.carousel-custom {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.carousel-custom .carousel-control-prev,
+.carousel-custom .carousel-control-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+}
+
+.carousel-custom:hover .carousel-control-prev,
+.carousel-custom:hover .carousel-control-next {
+    opacity: 1;
+}
+
+.carousel-custom .carousel-control-prev {
+    left: 10px;
+}
+
+.carousel-custom .carousel-control-next {
+    right: 10px;
+}
+
+.carousel-custom .carousel-control-prev:hover,
+.carousel-custom .carousel-control-next:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-custom .carousel-control-prev-icon,
+.carousel-custom .carousel-control-next-icon {
+    width: 20px;
+    height: 20px;
+    background-size: 20px 20px;
+}
+
+.carousel-custom .carousel-indicators {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    z-index: 10;
+}
+
+.carousel-custom .carousel-indicators button {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.carousel-custom .carousel-indicators button.active {
+    background: rgba(255, 255, 255, 1);
+    transform: scale(1.2);
+}
+
+.carousel-custom .carousel-indicators button:hover {
+    background: rgba(255, 255, 255, 0.8);
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
     .image-preview-container {
@@ -143,4 +226,28 @@
     .preview-image {
         height: 120px;
     }
+    
+    .carousel-custom .carousel-control-prev,
+    .carousel-custom .carousel-control-next {
+        width: 35px;
+        height: 35px;
+        font-size: 1rem;
+    }
+    
+    .carousel-custom .carousel-control-prev {
+        left: 5px;
+    }
+    
+    .carousel-custom .carousel-control-next {
+        right: 5px;
+    }
+}
+
+/* Styles pour le modal des détails de chambre */
+.description-text {
+    word-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.4;
+    max-width: 100%;
+    white-space: normal;
 }

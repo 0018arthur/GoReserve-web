@@ -39,4 +39,8 @@ export class MenuService {
   deleteMenu(trackingId: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrlMenu}${trackingId}`);
   }
+
+  uploadImageMenu(etablissementTrackingId: string, formData: FormData): Observable<string[]> {
+    return this.http.post<string[]>(`${this.apiUrl}UploadImageMenu/upload-multiple/${etablissementTrackingId}`, formData);
+  }
 }

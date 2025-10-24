@@ -3,7 +3,20 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EtablissementResponse } from '../../../models/EtablissementResponse';
 import { EtablissementService } from '../../../services/etablissement/etablissement';
+import { MenuService } from '../../../services/menu/menu';
+import { MenuRequest } from '../../../models/MenuRequest';
+import { AuthService } from '../../../services/auth/auth';
+import { HeuresTravailRequest } from '../../../models/HeuresTravailRequest';
+import { HeuresTravailResponse } from '../../../models/HeuresTravailResponse';
+import { HeuresTravailService } from '../../../services/heures-travail/heures-travail';
+import { RestaurantServiceRequest } from '../../../models/RestaurantServiceRequest';
+import { RestaurantServiceResponse } from '../../../models/RestaurantServiceResponse';
+import { RestaurantServiceService } from '../../../services/restaurant-service/restaurant-service';
+import { PolitiqueRestaurantRequest } from '../../../models/PolitiqueRestaurantRequest';
+import { PolitiqueRestaurantResponse } from '../../../models/PolitiqueRestaurantResponse';
+import { PolitiqueRestaurantService } from '../../../services/politique-restaurant/politique-restaurant';
 import { environment } from '../../../../environments/environment.development';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 
 interface FilePreview {
   name: string;
@@ -22,19 +35,23 @@ export class DetailRestaurant implements OnInit {
   restaurant: EtablissementResponse | null = null;
   restaurantImages: string[] = [];
   restaurantMenus: any[] = [];
-  restaurantServices: any[] = [];
+  restaurantServices: RestaurantServiceResponse[] = [];
   restaurantEquipments: any[] = [];
-  restaurantPolicies: any[] = [];
+  restaurantPolitiques: PolitiqueRestaurantResponse[] = [];
   isLoading: boolean = true;
   error: string = '';
   protected apiUrl = environment.apiUrl;
   protected baseUrl = environment.baseUrl;
 
+  // Gestion des carousels de menus
+  menuCurrentImages: { [key: string]: number } = {};
+
   // Formulaire pour l'ajout de menu
   menuForm: FormGroup;
   isAddingMenu: boolean = false;
-  selectedImages: FilePreview[] = [];
-  imageFiles: File[] = [];
+  selectedMenuImages: FilePreview[] = [];
+  menuImageFiles: File[] = [];
+  isSubmittingMenu: boolean = false;
 
   // Formulaire pour l'ajout de service
   serviceForm: FormGroup;
@@ -45,40 +62,43 @@ export class DetailRestaurant implements OnInit {
   isAddingEquipment: boolean = false;
 
   // Formulaire pour l'ajout de politique
-  policyForm: FormGroup;
-  isAddingPolicy: boolean = false;
+  politiqueForm: FormGroup;
+  isAddingPolitique: boolean = false;
 
   // Formulaire pour les heures de travail
-  workingHoursForm: FormGroup;
-  isAddingWorkingHours: boolean = false;
-  workingHours: any[] = [];
+  heuresTravailForm: FormGroup;
+  isAddingHeuresTravail: boolean = false;
+  heuresTravail: HeuresTravailResponse[] = [];
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private etablissementService: EtablissementService,
+    private menuService: MenuService,
+    private authService: AuthService,
+    private heuresTravailService: HeuresTravailService,
+    private restaurantServiceService: RestaurantServiceService,
+    private politiqueRestaurantService: PolitiqueRestaurantService,
     private fb: FormBuilder
   ) {
     this.menuForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      category: ['', Validators.required],
+      nom: ['', [Validators.required, Validators.minLength(2)]],
+      categorie: ['', Validators.required],
       description: ['', Validators.required],
-      price: [0, [Validators.required, Validators.min(0)]],
-      preparationTime: ['', Validators.required],
-      availability: ['available', Validators.required],
-      status: ['active', Validators.required],
-      isSpecial: [false]
+      prix: [0, [Validators.required, Validators.min(0)]],
+      tempsPreparation: ['', Validators.required],
+      etat: ['DISPONIBLE', Validators.required],
+      statut: ['ACTIF', Validators.required],
+      special: [false]
     });
 
     this.serviceForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      category: ['', Validators.required],
+      nom: ['', [Validators.required, Validators.minLength(2)]],
       description: [''],
-      price: [0, [Validators.min(0)]],
-      duration: [''],
-      availability: ['24h', Validators.required],
-      status: ['active', Validators.required],
-      requiresReservation: [false]
+      typePrix: ['GRATUIT', Validators.required],
+      disponibilite: ['H24', Validators.required],
+      statut: ['ACTIF', Validators.required],
+      reservationRequise: [false]
     });
 
     this.equipmentForm = this.fb.group({
@@ -95,29 +115,36 @@ export class DetailRestaurant implements OnInit {
       status: ['active', Validators.required]
     });
 
-    this.policyForm = this.fb.group({
-      title: ['', [Validators.required, Validators.minLength(2)]],
-      category: ['', Validators.required],
+    this.politiqueForm = this.fb.group({
+      titre: ['', [Validators.required, Validators.minLength(2)]],
+      categorie: ['', Validators.required],
       description: ['', Validators.required],
-      content: ['', Validators.required],
-      priority: ['medium', Validators.required],
-      applicableTo: ['all_guests', Validators.required],
-      effectiveDate: [''],
-      expiryDate: [''],
-      isActive: [true],
-      isMandatory: [false]
+      contenu: ['', Validators.required],
+      priorite: ['MOYENNE', Validators.required],
+      applicableA: ['tous_clients', Validators.required],
+      dateEffet: [''],
+      dateExpiration: [''],
+      statut: ['ACTIF', Validators.required]
     });
 
-    this.workingHoursForm = this.fb.group({
-      dayOfWeek: ['', Validators.required],
-      openingTime: [''],
-      closingTime: [''],
-      isClosed: [false]
+    this.heuresTravailForm = this.fb.group({
+      jourSemaine: ['', Validators.required],
+      heureOuverture: [''],
+      heureFermeture: [''],
+      estFerme: [false]
     });
   }
 
   ngOnInit(): void {
     this.loadRestaurantDetails();
+    this.checkAuthenticationStatus();
+  }
+
+  checkAuthenticationStatus(): void {
+    const token = localStorage.getItem('userToken');
+    const userRole = this.authService.getUserRole();
+    console.log('Token présent:', !!token);
+    console.log('Rôle utilisateur:', userRole);
   }
 
   loadRestaurantDetails(): void {
@@ -137,7 +164,8 @@ export class DetailRestaurant implements OnInit {
         this.loadRestaurantMenus(restaurant.trackingId);
         this.loadRestaurantServices(restaurant.trackingId);
         this.loadRestaurantEquipments(restaurant.trackingId);
-        this.loadRestaurantPolicies(restaurant.trackingId);
+        this.loadRestaurantPolitiques(restaurant.trackingId);
+        this.loadHeuresTravail(restaurant.trackingId);
         this.isLoading = false;
         console.log('Détails du restaurant chargés :', restaurant);
       },
@@ -218,146 +246,149 @@ export class DetailRestaurant implements OnInit {
 
   // Méthodes pour la gestion des services de restaurant
   loadRestaurantServices(restaurantId: string): void {
-    this.restaurantServices = this.getDemoServices();
+    this.restaurantServiceService.getRestaurantServicesByEtablissement(restaurantId).subscribe({
+      next: (services) => {
+        this.restaurantServices = services;
+        console.log('Services chargés depuis l\'API :', services);
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des services :', error);
+      }
+    });
   }
 
-  getDemoServices(): any[] {
-    return [
-      {
-        id: 1,
-        name: 'Service de Traiteur',
-        category: 'catering',
-        description: 'Service de traiteur pour événements privés et d\'entreprise',
-        price: 50000,
-        duration: 'Toute la journée',
-        availability: 'business',
-        status: 'active',
-        requiresReservation: true,
-        restaurantId: this.restaurant?.trackingId || '0'
-      },
-      {
-        id: 2,
-        name: 'Livraison à Domicile',
-        category: 'delivery',
-        description: 'Service de livraison dans un rayon de 10km',
-        price: 2000,
-        duration: '30-45min',
-        availability: 'business',
-        status: 'active',
-        requiresReservation: false,
-        restaurantId: this.restaurant?.trackingId || '0'
-      },
-      {
-        id: 3,
-        name: 'Service de Bar',
-        category: 'bar',
-        description: 'Bar avec cocktails et boissons premium',
-        price: 0,
-        duration: 'Toute la soirée',
-        availability: 'business',
-        status: 'active',
-        requiresReservation: false,
-        restaurantId: this.restaurant?.trackingId || '0'
-      },
-      {
-        id: 4,
-        name: 'Événements Privés',
-        category: 'events',
-        description: 'Organisation d\'anniversaires, mariages et événements',
-        price: 100000,
-        duration: 'Toute la journée',
-        availability: 'business',
-        status: 'active',
-        requiresReservation: true,
-        restaurantId: this.restaurant?.trackingId || '0'
-      },
-      {
-        id: 5,
-        name: 'Menu Dégustation',
-        category: 'tasting',
-        description: 'Menu dégustation avec accords mets et vins',
-        price: 25000,
-        duration: '2h30',
-        availability: 'business',
-        status: 'active',
-        requiresReservation: true,
-        restaurantId: this.restaurant?.trackingId || '0'
-      },
-      {
-        id: 6,
-        name: 'Cours de Cuisine',
-        category: 'cooking',
-        description: 'Ateliers de cuisine avec chef professionnel',
-        price: 15000,
-        duration: '3h',
-        availability: 'business',
-        status: 'active',
-        requiresReservation: true,
-        restaurantId: this.restaurant?.trackingId || '0'
-      }
-    ];
-  }
 
   addService(): void {
     if (this.serviceForm.valid && this.restaurant) {
-      const serviceData = {
-        ...this.serviceForm.value,
-        restaurantId: this.restaurant.trackingId
+      const userToken = localStorage.getItem('userToken');
+      const userRole = localStorage.getItem('userRole');
+      
+      if (!userToken || userRole !== 'GERANT') {
+        Swal.fire({
+          title: 'Erreur d\'authentification',
+          text: 'Vous devez être connecté en tant que gérant pour ajouter un service.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+        this.router.navigate(['/login']);
+        return;
+      }
+
+      const serviceRequest: RestaurantServiceRequest = {
+        nom: this.serviceForm.value.nom,
+        description: this.serviceForm.value.description,
+        typePrix: this.serviceForm.value.typePrix,
+        disponibilite: this.serviceForm.value.disponibilite,
+        statut: this.serviceForm.value.statut,
+        reservationRequise: this.serviceForm.value.reservationRequise,
+        etablissementTrackingId: this.restaurant.trackingId
       };
 
-      const newService = {
-        id: Date.now(),
-        ...serviceData
-      };
-      this.restaurantServices.push(newService);
+      this.restaurantServiceService.createRestaurantService(serviceRequest).subscribe({
+        next: (service) => {
+          console.log('Service créé avec succès :', service);
+          this.restaurantServices.push(service);
       this.serviceForm.reset();
       this.isAddingService = false;
-      console.log('Service ajouté avec succès :', newService);
+          
+          Swal.fire({
+            title: 'Succès !',
+            text: 'Le service a été ajouté avec succès.',
+            icon: 'success',
+            confirmButtonText: 'OK'
+          });
+        },
+        error: (error) => {
+          console.error('Erreur lors de la création du service :', error);
+          Swal.fire({
+            title: 'Erreur',
+            text: 'Une erreur est survenue lors de l\'ajout du service.',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        }
+      });
     }
   }
 
-  deleteService(serviceId: number): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce service ?')) {
-      this.restaurantServices = this.restaurantServices.filter(s => s.id !== serviceId);
-      console.log('Service supprimé avec succès');
-    }
+
+  deleteService(serviceId: string): void {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Cette action supprimera définitivement le service.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer !',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.restaurantServiceService.deleteRestaurantService(serviceId).subscribe({
+          next: () => {
+            this.restaurantServices = this.restaurantServices.filter(s => s.trackingId !== serviceId);
+            Swal.fire({
+              title: 'Supprimé !',
+              text: 'Le service a été supprimé avec succès.',
+              icon: 'success',
+              confirmButtonText: 'OK'
+            });
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression du service :', error);
+            Swal.fire({
+              title: 'Erreur',
+              text: 'Une erreur est survenue lors de la suppression du service.',
+              icon: 'error',
+              confirmButtonText: 'OK'
+            });
+          }
+        });
+      }
+    });
   }
 
-  toggleServiceStatus(service: any): void {
-    const newStatus = service.status === 'active' ? 'inactive' : 'active';
-    service.status = newStatus;
-    console.log('Statut du service mis à jour :', service);
+  toggleServiceStatus(service: RestaurantServiceResponse): void {
+    const newStatus = service.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
+    
+    const serviceRequest: RestaurantServiceRequest = {
+      nom: service.nom,
+      description: service.description,
+      typePrix: service.typePrix,
+      disponibilite: service.disponibilite,
+      statut: newStatus,
+      reservationRequise: service.reservationRequise,
+      etablissementTrackingId: service.etablissementTrackingId
+    };
+
+    this.restaurantServiceService.updateRestaurantService(service.trackingId, serviceRequest).subscribe({
+      next: (updatedService) => {
+        const index = this.restaurantServices.findIndex(s => s.trackingId === service.trackingId);
+        if (index !== -1) {
+          this.restaurantServices[index] = updatedService;
+        }
+        Swal.fire({
+          title: 'Succès !',
+          text: `Le service est maintenant ${newStatus === 'ACTIF' ? 'actif' : 'inactif'}.`,
+          icon: 'success',
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la mise à jour du service :', error);
+        Swal.fire({
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour du service.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
   }
 
   cancelAddService(): void {
     this.serviceForm.reset();
     this.isAddingService = false;
-  }
-
-  getServiceIcon(category: string): string {
-    const icons: { [key: string]: string } = {
-      'catering': 'fas fa-utensils',
-      'delivery': 'fas fa-motorcycle',
-      'bar': 'fas fa-wine-glass-alt',
-      'events': 'fas fa-calendar-alt',
-      'tasting': 'fas fa-wine-bottle',
-      'cooking': 'fas fa-mortar-pestle',
-      'other': 'fas fa-cog'
-    };
-    return icons[category] || 'fas fa-cog';
-  }
-
-  getCategoryName(category: string): string {
-    const categories: { [key: string]: string } = {
-      'catering': 'Traiteur',
-      'delivery': 'Livraison',
-      'bar': 'Bar',
-      'events': 'Événements',
-      'tasting': 'Dégustation',
-      'cooking': 'Cuisine',
-      'other': 'Autre'
-    };
-    return categories[category] || category;
   }
 
   // Méthodes pour la gestion des équipements de restaurant
@@ -495,148 +526,274 @@ export class DetailRestaurant implements OnInit {
   }
 
   // Méthodes pour la gestion des politiques de restaurant
-  loadRestaurantPolicies(restaurantId: string): void {
-    this.restaurantPolicies = this.getDemoPolicies();
+  loadRestaurantPolitiques(restaurantId: string): void {
+    this.politiqueRestaurantService.getPolitiqueRestaurantsByEtablissement(restaurantId).subscribe({
+      next: (politiques) => {
+        this.restaurantPolitiques = politiques;
+        console.log('Politiques chargées depuis l\'API :', politiques);
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des politiques :', error);
+        // Utiliser des données de démonstration en cas d'erreur
+        this.restaurantPolitiques = this.getDemoPolitiques();
+        console.log('Utilisation des politiques de démonstration');
+      }
+    });
   }
 
-  getDemoPolicies(): any[] {
+  getDemoPolitiques(): PolitiqueRestaurantResponse[] {
     return [
       {
-        id: 1,
-        title: 'Politique de Réservation',
-        category: 'reservation',
+        trackingId: 'demo-policy-1',
+        titre: 'Politique de réservation',
+        categorie: 'reservation',
         description: 'Conditions de réservation et d\'annulation',
-        content: 'Les réservations sont confirmées par téléphone ou email. Annulation gratuite jusqu\'à 2h avant l\'heure de réservation. En cas de retard de plus de 15 minutes, la table peut être réattribuée.',
-        priority: 'high',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: true,
-        restaurantId: this.restaurant?.trackingId || '0'
+        contenu: 'Les réservations sont confirmées par téléphone ou email. Annulation gratuite jusqu\'à 24h avant.',
+        priorite: 'MOYENNE',
+        applicableA: 'tous_clients',
+        dateEffet: '2024-01-01',
+        dateExpiration: '',
+        statut: 'ACTIF',
+        etablissementTrackingId: this.restaurant?.trackingId || 'demo',
+        nomEtablissement: this.restaurant?.nom || 'Restaurant Demo',
+        localisationEtablissement: this.restaurant?.localisation || 'Localisation Demo'
       },
       {
-        id: 2,
-        title: 'Politique de Paiement',
-        category: 'payment',
-        description: 'Modalités de paiement acceptées',
-        content: 'Nous acceptons les cartes de crédit, les paiements en espèces et les paiements mobiles. Pour les groupes de plus de 8 personnes, un service de 15% est automatiquement ajouté.',
-        priority: 'high',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: true,
-        restaurantId: this.restaurant?.trackingId || '0'
-      },
-      {
-        id: 3,
-        title: 'Code Vestimentaire',
-        category: 'dress_code',
+        trackingId: 'demo-policy-2',
+        titre: 'Code vestimentaire',
+        categorie: 'code_vestimentaire',
         description: 'Règles vestimentaires pour les clients',
-        content: 'Tenue décontractée élégante requise. Pas de shorts, tongs ou casquettes autorisés. Les hommes doivent porter une chemise ou polo.',
-        priority: 'medium',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: false,
-        restaurantId: this.restaurant?.trackingId || '0'
+        contenu: 'Tenue correcte exigée. Pas de shorts ou tongs autorisés en soirée.',
+        priorite: 'FAIBLE',
+        applicableA: 'tous_clients',
+        dateEffet: '2024-01-01',
+        dateExpiration: '',
+        statut: 'ACTIF',
+        etablissementTrackingId: this.restaurant?.trackingId || 'demo',
+        nomEtablissement: this.restaurant?.nom || 'Restaurant Demo',
+        localisationEtablissement: this.restaurant?.localisation || 'Localisation Demo'
       },
       {
-        id: 4,
-        title: 'Politique des Enfants',
-        category: 'children',
-        description: 'Conditions d\'accueil des enfants',
-        content: 'Les enfants de moins de 12 ans sont les bienvenus jusqu\'à 20h00. Menu enfant disponible. Les enfants doivent être accompagnés d\'un adulte responsable.',
-        priority: 'medium',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: false,
-        restaurantId: this.restaurant?.trackingId || '0'
+        trackingId: 'demo-policy-3',
+        titre: 'Politique enfants',
+        categorie: 'enfants',
+        description: 'Règles spécifiques pour les enfants',
+        contenu: 'Les enfants de moins de 12 ans bénéficient d\'un menu spécial. Chaise haute disponible.',
+        priorite: 'MOYENNE',
+        applicableA: 'tous_clients',
+        dateEffet: '2024-01-01',
+        dateExpiration: '',
+        statut: 'ACTIF',
+        etablissementTrackingId: this.restaurant?.trackingId || 'demo',
+        nomEtablissement: this.restaurant?.nom || 'Restaurant Demo',
+        localisationEtablissement: this.restaurant?.localisation || 'Localisation Demo'
       }
     ];
   }
 
-  addPolicy(): void {
-    if (this.policyForm.valid && this.restaurant) {
-      const policyData = {
-        ...this.policyForm.value,
-        restaurantId: this.restaurant.trackingId
+  loadHeuresTravail(restaurantId: string): void {
+    this.heuresTravailService.getHeuresTravailByEtablissement(restaurantId).subscribe({
+      next: (heuresTravail) => {
+        this.heuresTravail = heuresTravail;
+        console.log('Heures de travail chargées :', heuresTravail);
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des heures de travail :', error);
+        this.heuresTravail = [];
+      }
+    });
+  }
+
+  
+
+
+  addPolitique(): void {
+    if (this.politiqueForm.valid && this.restaurant) {
+      const userToken = localStorage.getItem('userToken');
+      const userRole = localStorage.getItem('userRole');
+      
+      if (!userToken || userRole !== 'GERANT') {
+        Swal.fire({
+          title: 'Erreur d\'authentification',
+          text: 'Vous devez être connecté en tant que gérant pour ajouter une politique.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+        this.router.navigate(['/login']);
+        return;
+      }
+
+      const politiqueRequest: PolitiqueRestaurantRequest = {
+        titre: this.politiqueForm.value.titre,
+        categorie: this.politiqueForm.value.categorie,
+        description: this.politiqueForm.value.description,
+        contenu: this.politiqueForm.value.contenu,
+        priorite: this.politiqueForm.value.priorite,
+        applicableA: this.politiqueForm.value.applicableA,
+        dateEffet: this.politiqueForm.value.dateEffet,
+        dateExpiration: this.politiqueForm.value.dateExpiration,
+        statut: this.politiqueForm.value.statut,
+        etablissementTrackingId: this.restaurant.trackingId
       };
 
-      const newPolicy = {
-        id: Date.now(),
-        ...policyData
-      };
-      this.restaurantPolicies.push(newPolicy);
-      this.policyForm.reset();
-      this.isAddingPolicy = false;
-      console.log('Politique ajoutée avec succès :', newPolicy);
+      this.politiqueRestaurantService.createPolitiqueRestaurant(politiqueRequest).subscribe({
+        next: (politique) => {
+          console.log('Politique créée avec succès :', politique);
+          if (!this.restaurantPolitiques) {
+            this.restaurantPolitiques = [];
+          }
+          this.restaurantPolitiques.push(politique);
+          this.politiqueForm.reset();
+          this.isAddingPolitique = false;
+          
+          Swal.fire({
+            title: 'Succès !',
+            text: 'La politique a été ajoutée avec succès.',
+            icon: 'success',
+            confirmButtonText: 'OK'
+          });
+        },
+        error: (error) => {
+          console.error('Erreur lors de la création de la politique :', error);
+          Swal.fire({
+            title: 'Erreur',
+            text: 'Une erreur est survenue lors de l\'ajout de la politique.',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        }
+      });
     }
   }
 
-  deletePolicy(policyId: number): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette politique ?')) {
-      this.restaurantPolicies = this.restaurantPolicies.filter(p => p.id !== policyId);
-      console.log('Politique supprimée avec succès');
-    }
+  deletePolitique(politiqueId: string): void {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Cette action supprimera définitivement la politique.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer !',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.politiqueRestaurantService.deletePolitiqueRestaurant(politiqueId).subscribe({
+          next: () => {
+            if (!this.restaurantPolitiques) {
+              this.restaurantPolitiques = [];
+            }
+            this.restaurantPolitiques = this.restaurantPolitiques.filter(p => p.trackingId !== politiqueId);
+            Swal.fire({
+              title: 'Supprimé !',
+              text: 'La politique a été supprimée avec succès.',
+              icon: 'success',
+              confirmButtonText: 'OK'
+            });
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression de la politique :', error);
+            Swal.fire({
+              title: 'Erreur',
+              text: 'Une erreur est survenue lors de la suppression de la politique.',
+              icon: 'error',
+              confirmButtonText: 'OK'
+            });
+          }
+        });
+      }
+    });
   }
 
-  togglePolicyStatus(policy: any): void {
-    policy.isActive = !policy.isActive;
-    console.log('Statut de la politique mis à jour :', policy);
+  togglePolitiqueStatus(politique: PolitiqueRestaurantResponse): void {
+    const politiqueRequest: PolitiqueRestaurantRequest = {
+      titre: politique.titre,
+      categorie: politique.categorie,
+      description: politique.description,
+      contenu: politique.contenu,
+      priorite: politique.priorite,
+      applicableA: politique.applicableA,
+      dateEffet: politique.dateEffet,
+      dateExpiration: politique.dateExpiration,
+      statut: politique.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF',
+      etablissementTrackingId: politique.etablissementTrackingId
+    };
+
+    this.politiqueRestaurantService.updatePolitiqueRestaurant(politique.trackingId, politiqueRequest).subscribe({
+      next: (updatedPolitique) => {
+        if (!this.restaurantPolitiques) {
+          this.restaurantPolitiques = [];
+        }
+        const index = this.restaurantPolitiques.findIndex(p => p.trackingId === politique.trackingId);
+        if (index !== -1) {
+          this.restaurantPolitiques[index] = updatedPolitique;
+        }
+        Swal.fire({
+          title: 'Succès !',
+          text: `La politique est maintenant ${updatedPolitique.statut === 'ACTIF' ? 'ACTIF' : 'INACTIF'}.`,
+          icon: 'success',
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la mise à jour de la politique :', error);
+        Swal.fire({
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour de la politique.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
   }
 
-  toggleMandatoryStatus(policy: any): void {
-    policy.isMandatory = !policy.isMandatory;
-    console.log('Statut obligatoire de la politique mis à jour :', policy);
+
+  cancelAddPolitique(): void {
+    this.politiqueForm.reset();
+    this.isAddingPolitique = false;
   }
 
-  cancelAddPolicy(): void {
-    this.policyForm.reset();
-    this.isAddingPolicy = false;
-  }
-
-  getPolicyIcon(category: string): string {
+  getPolitiqueIcon(categorie: string): string {
     const icons: { [key: string]: string } = {
       'reservation': 'fas fa-calendar-check',
-      'payment': 'fas fa-credit-card',
-      'dress_code': 'fas fa-tshirt',
-      'children': 'fas fa-child',
-      'other': 'fas fa-file-contract'
+      'paiement': 'fas fa-credit-card',
+      'code_vestimentaire': 'fas fa-tshirt',
+      'enfants': 'fas fa-child',
+      'autre': 'fas fa-file-contract'
     };
-    return icons[category] || 'fas fa-file-contract';
+    return icons[categorie] || 'fas fa-file-contract';
   }
 
-  getPolicyCategoryName(category: string): string {
+  getPolitiqueCategoryName(categorie: string): string {
     const categories: { [key: string]: string } = {
       'reservation': 'Réservation',
-      'payment': 'Paiement',
-      'dress_code': 'Code vestimentaire',
-      'children': 'Enfants',
-      'other': 'Autre'
+      'paiement': 'Paiement',
+      'code_vestimentaire': 'Code vestimentaire',
+      'enfants': 'Enfants',
+      'autre': 'Autre'
     };
-    return categories[category] || category;
+    return categories[categorie] || categorie;
   }
 
-  getPriorityName(priority: string): string {
+  getPrioriteName(priorite: string): string {
     const priorities: { [key: string]: string } = {
-      'low': 'Faible',
-      'medium': 'Moyenne',
-      'high': 'Élevée',
-      'critical': 'Critique'
+      'FAIBLE': 'Faible',
+      'MOYENNE': 'Moyenne',
+      'ELEVEE': 'Élevée',
+      'CRITIQUE': 'Critique'
     };
-    return priorities[priority] || priority;
+    return priorities[priorite] || priorite;
   }
 
-  getApplicableToName(applicableTo: string): string {
+  getApplicableToName(applicableA: string): string {
     const applicable: { [key: string]: string } = {
-      'all_guests': 'Tous les clients',
-      'domestic_guests': 'Clients nationaux',
-      'international_guests': 'Clients internationaux',
-      'group_bookings': 'Réservations de groupe',
-      'corporate_bookings': 'Réservations d\'entreprise'
+      'tous_clients': 'Tous les clients',
+      'clients_nationaux': 'Clients nationaux',
+      'clients_internationaux': 'Clients internationaux',
+      'reservations_groupe': 'Réservations de groupe',
+      'reservations_entreprise': 'Réservations d\'entreprise'
     };
-    return applicable[applicableTo] || applicableTo;
+    return applicable[applicableA] || applicableA;
   }
 
   hasLicenceDocuments(): boolean {
@@ -645,126 +802,258 @@ export class DetailRestaurant implements OnInit {
 
   // Méthodes pour le menu
   loadRestaurantMenus(trackingId: string): void {
-    // Pour l'instant, on utilise des données de démonstration
-    this.restaurantMenus = this.getDemoRestaurantMenus();
-  }
-
-  getDemoRestaurantMenus(): any[] {
-    return [
-      {
-        id: 1,
-        name: 'Poulet grillé aux herbes',
-        category: 'plat_principal',
-        description: 'Poulet mariné aux herbes de Provence, servi avec des légumes de saison',
-        price: 4500,
-        preparationTime: '25 min',
-        availability: 'available',
-        status: 'active',
-        isSpecial: true
+    console.log('Chargement des menus pour le restaurant :', trackingId);
+    
+    this.menuService.getMenus().subscribe({
+      next: (menus) => {
+        // Filtrer les menus pour cet établissement spécifique
+        this.restaurantMenus = menus;
+        console.log('Menus du restaurant chargés :', this.restaurantMenus);
       },
-      {
-        id: 2,
-        name: 'Salade César',
-        category: 'entree',
-        description: 'Salade fraîche avec croûtons, parmesan et sauce césar maison',
-        price: 2500,
-        preparationTime: '10 min',
-        availability: 'available',
-        status: 'active',
-        isSpecial: false
-      },
-      {
-        id: 3,
-        name: 'Tiramisu',
-        category: 'dessert',
-        description: 'Dessert italien traditionnel au café et mascarpone',
-        price: 2000,
-        preparationTime: '15 min',
-        availability: 'available',
-        status: 'active',
-        isSpecial: false
-      },
-      {
-        id: 4,
-        name: 'Jus de fruits frais',
-        category: 'boisson',
-        description: 'Jus de fruits pressés du jour',
-        price: 1500,
-        preparationTime: '5 min',
-        availability: 'available',
-        status: 'active',
-        isSpecial: false
+      error: (error) => {
+        console.error('Erreur lors du chargement des menus :', error);
+        
       }
-    ];
+    });
   }
 
+ 
+
+  /**
+   * Ajouter un nouveau menu avec gestion des images
+   */
   addMenu(): void {
-    if (this.selectedImages.length < 2) {
-      alert('Veuillez sélectionner au moins 2 images pour ce plat.');
+    if (this.menuForm.invalid) {
+      // Marquer tous les champs comme touchés pour afficher les erreurs
+      Object.keys(this.menuForm.controls).forEach(key => {
+        this.menuForm.controls[key].markAsTouched();
+      });
       return;
     }
 
-    if (this.menuForm.valid) {
-      const newMenu = {
-        id: Date.now(),
-        ...this.menuForm.value,
-        images: this.imageFiles
-      };
-      this.restaurantMenus.push(newMenu);
-      this.menuForm.reset();
-      this.selectedImages = [];
-      this.imageFiles = [];
-      this.isAddingMenu = false;
-      console.log('Nouveau plat ajouté :', newMenu);
+    if (!this.restaurant) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Erreur',
+        text: 'Informations du restaurant non disponibles.',
+        confirmButtonText: 'OK'
+      });
+      return;
     }
+
+    if (this.selectedMenuImages.length < 2) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Images requises',
+        text: 'Veuillez sélectionner au moins 2 images du menu.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+
+    // Vérifier l'authentification
+    const userToken = localStorage.getItem('userToken');
+    const userRole = this.authService.getUserRole();
+    
+    if (!userToken || userRole !== 'GERANT') {
+      Swal.fire({
+        icon: 'error',
+        title: 'Accès refusé',
+        text: 'Vous devez être connecté en tant que gérant pour ajouter un menu.',
+        confirmButtonText: 'OK'
+      }).then(() => {
+        this.router.navigate(['/login']);
+      });
+      return;
+    }
+
+    this.isSubmittingMenu = true;
+
+    // Créer le menu
+    const menuRequest: MenuRequest = {
+        ...this.menuForm.value,
+      etablissementTrackingId: this.restaurant.trackingId
+    };
+
+    this.menuService.createMenu(menuRequest).subscribe({
+      next: (menu) => {
+        console.log("Menu créé :", menu);
+        
+        if (menu && menu.trackingId) {
+          // Upload des images du menu
+          this.uploadMenuImages(menu.trackingId);
+        } else {
+          console.warn("Menu créé mais pas de trackingId retourné");
+        }
+      },
+      error: (error) => {
+        console.error("Erreur lors de la création du menu :", error);
+        this.isSubmittingMenu = false;
+        
+        let errorMessage = 'Une erreur est survenue lors de la création du menu.';
+        
+        if (error.status === 403) {
+          errorMessage = 'Accès refusé. Vérifiez vos permissions.';
+        } else if (error.status === 400) {
+          errorMessage = 'Données invalides. Vérifiez les informations saisies.';
+        } else if (error.status === 500) {
+          errorMessage = 'Erreur serveur. Veuillez réessayer plus tard.';
+        }
+        
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: errorMessage,
+          confirmButtonText: 'OK'
+        });
+      }
+    });
+  }
+
+  /**
+   * Upload des images du menu
+   */
+  private uploadMenuImages(menuTrackingId: string): void {
+    if (this.menuImageFiles.length === 0) {
+      this.showMenuSuccess();
+      return;
+    }
+
+    const imagesFormData = new FormData();
+    this.menuImageFiles.forEach(file => imagesFormData.append('files', file));
+    
+    this.menuService.uploadImageMenu(menuTrackingId, imagesFormData).subscribe({
+      next: (imageUrls) => {
+        console.log("Images du menu uploadées :", imageUrls);
+        this.loadRestaurantMenus(this.restaurant?.trackingId || '');
+        this.showMenuSuccess();
+      },
+      error: (error) => {
+        console.error("Erreur lors de l'upload des images :", error);
+        this.isSubmittingMenu = false;
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de l\'upload des images.',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
+  }
+
+  /**
+   * Affiche le message de succès pour l'ajout de menu
+   */
+  showMenuSuccess(): void {
+    this.isSubmittingMenu = false;
+    
+    Swal.fire({
+      title: 'Veuillez patienter...',
+      text: 'Traitement en cours',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading(); 
+      }
+    });
+
+    setTimeout(() => {
+      Swal.fire({
+        icon: 'success',
+        title: 'Menu ajouté !',
+        text: 'Votre menu a été ajouté avec succès.',
+        confirmButtonText: 'OK'
+      }).then((result: SweetAlertResult) => {
+        if (result.isConfirmed) {
+          // Réinitialiser le formulaire et recharger les menus
+      this.menuForm.reset();
+          this.selectedMenuImages = [];
+          this.menuImageFiles = [];
+      this.isAddingMenu = false;
+          
+          // Recharger les menus pour afficher le nouveau
+          if (this.restaurant) {
+            this.loadRestaurantMenus(this.restaurant.trackingId);
+    }
+        }
+      });
+    }, 2000);
   }
 
   cancelAddMenu(): void {
     this.menuForm.reset();
-    this.selectedImages = [];
-    this.imageFiles = [];
+    this.selectedMenuImages = [];
+    this.menuImageFiles = [];
     this.isAddingMenu = false;
+    this.isSubmittingMenu = false;
   }
 
-  onImagesSelect(event: any): void {
+  /**
+   * Gère la sélection des fichiers images pour les menus
+   */
+  onMenuImagesSelect(event: any): void {
     const files = Array.from(event.target.files) as File[];
     if (!files) return;
 
     // Limiter à 10 fichiers maximum
     if (files.length > 10) {
-      alert('Vous ne pouvez sélectionner que 10 images maximum.');
+      Swal.fire({
+        icon: 'warning',
+        title: 'Trop d\'images',
+        text: 'Vous ne pouvez sélectionner que 10 images maximum.',
+        confirmButtonText: 'OK'
+      });
       return;
     }
 
-    // Vider les tableaux existants
-    this.selectedImages = [];
-    this.imageFiles = [];
+    this.selectedMenuImages = [];
+    this.menuImageFiles = [];
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       
-      // Vérifier que c'est bien une image
+      // Vérifier le type de fichier
       if (!file.type.startsWith('image/')) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Fichier invalide',
+          text: `Le fichier ${file.name} n'est pas une image valide.`,
+          confirmButtonText: 'OK'
+        });
         continue;
       }
 
+      // Vérifier la taille (max 5MB par fichier)
+      if (file.size > 5 * 1024 * 1024) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Fichier trop volumineux',
+          text: `Le fichier ${file.name} est trop volumineux (max 5MB).`,
+          confirmButtonText: 'OK'
+        });
+        continue;
+      }
+
+      // Créer l'aperçu
       const reader = new FileReader();
       reader.onload = (e: any) => {
-        this.imageFiles.push(file);
-        this.selectedImages.push({
+        this.selectedMenuImages.push({
           name: file.name,
           size: this.formatFileSize(file.size),
           preview: e.target.result,
           file: file
         });
+        this.menuImageFiles.push(file);
       };
       reader.readAsDataURL(file);
     }
   }
 
-  removeImage(index: number): void {
-    this.selectedImages.splice(index, 1);
-    this.imageFiles.splice(index, 1);
+  /**
+   * Supprime une image de la sélection des menus
+   */
+  removeMenuImage(index: number): void {
+    this.selectedMenuImages.splice(index, 1);
+    this.menuImageFiles.splice(index, 1);
   }
 
   formatFileSize(bytes: number): string {
@@ -776,14 +1065,91 @@ export class DetailRestaurant implements OnInit {
   }
 
 
-  deleteMenu(menuId: number): void {
-    this.restaurantMenus = this.restaurantMenus.filter(menu => menu.id !== menuId);
-    console.log('Plat supprimé :', menuId);
+  // Supprimer un menu
+  deleteMenu(menuId: string): void {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Cette action supprimera définitivement le menu.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer !',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.menuService.deleteMenu(menuId).subscribe({
+          next: () => {
+            // Supprimer de la liste locale
+            this.restaurantMenus = this.restaurantMenus.filter(m => m.trackingId !== menuId);
+            console.log('Menu supprimé avec succès');
+            
+            Swal.fire({
+              icon: 'success',
+              title: 'Supprimé !',
+              text: 'Le menu a été supprimé avec succès.',
+              confirmButtonText: 'OK'
+            });
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression du menu :', error);
+            
+            Swal.fire({
+              icon: 'error',
+              title: 'Erreur',
+              text: 'Une erreur est survenue lors de la suppression du menu.',
+              confirmButtonText: 'OK'
+            });
+          }
+        });
+      }
+    });
   }
 
+  // Modifier le statut d'un menu
   toggleMenuStatus(menu: any): void {
-    menu.status = menu.status === 'active' ? 'inactive' : 'active';
-    console.log('Statut du plat modifié :', menu);
+    const newStatut = menu.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
+    
+    // Créer l'objet de mise à jour avec tous les champs nécessaires
+    const menuUpdateRequest: MenuRequest = {
+      nom: menu.nom,
+      categorie: menu.categorie,
+      prix: menu.prix,
+      tempsPreparation: menu.tempsPreparation,
+      description: menu.description,
+      etat: menu.etat,
+      statut: newStatut,
+      special: menu.special,
+      etablissementTrackingId: menu.etablissementTrackingId
+    };
+
+    this.menuService.updateMenu(menu.trackingId, menuUpdateRequest).subscribe({
+      next: (updatedMenu) => {
+        // Mettre à jour le menu dans la liste locale
+        const index = this.restaurantMenus.findIndex(m => m.trackingId === menu.trackingId);
+        if (index !== -1) {
+          this.restaurantMenus[index] = updatedMenu;
+        }
+        console.log('Statut du menu mis à jour :', updatedMenu);
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'Statut mis à jour',
+          text: `Le menu ${menu.nom} est maintenant ${this.getMenuStatutName(newStatut)}.`,
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la mise à jour du statut :', error);
+        
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour du statut.',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
   }
 
   getMenuIcon(category: string): string {
@@ -808,84 +1174,128 @@ export class DetailRestaurant implements OnInit {
     return categories[category] || category;
   }
 
-  // Nouvelles méthodes pour la gestion des cartes de menu
-  viewMenuDetails(menu: any): void {
-    console.log('Voir détails du menu :', menu);
-    // TODO: Implémenter la logique pour afficher les détails du menu
+  getMenuStatutName(statut: string): string {
+    const statuts: { [key: string]: string } = {
+      'ACTIF': 'Actif',
+      'INACTIF': 'Inactif',
+      'DISPONIBLE': 'Disponible',
+      'INDISPONIBLE': 'Indisponible',
+      'SAISONNIER': 'Saisonnier'
+    };
+    return statuts[statut] || statut;
   }
+
+  // Nouvelles méthodes pour la gestion des cartes de menu
 
   editMenu(menu: any): void {
     console.log('Modifier le menu :', menu);
-    // TODO: Implémenter la logique pour modifier le menu
     // Remplir le formulaire avec les données du menu
     this.menuForm.patchValue({
-      name: menu.name,
-      category: menu.category,
-      price: menu.price,
-      preparationTime: menu.preparationTime,
+      nom: menu.nom,
+      categorie: menu.categorie,
+      prix: menu.prix,
+      tempsPreparation: menu.tempsPreparation,
       description: menu.description,
-      availability: menu.availability,
-      status: menu.status,
-      isSpecial: menu.isSpecial || false
+      etat: menu.etat,
+      statut: menu.statut,
+      special: menu.special || false
     });
     this.isAddingMenu = true;
   }
 
   // Méthodes pour la gestion des heures de travail
-  addWorkingHours(): void {
-    if (this.workingHoursForm.valid) {
-      const hoursData = this.workingHoursForm.value;
-      
-      // Pour la démonstration, ajouter les heures localement
-      const newHours = {
-        id: 'hours-' + Date.now(),
-        ...hoursData
+  addHeuresTravail(): void {
+    if (this.heuresTravailForm.valid && this.restaurant) {
+      const hoursData: HeuresTravailRequest = {
+        ...this.heuresTravailForm.value,
+        etablissementTrackingId: this.restaurant.trackingId
       };
-      this.workingHours.push(newHours);
-      this.workingHoursForm.reset();
-      this.isAddingWorkingHours = false;
-      console.log('Heures de travail ajoutées :', newHours);
-
-      // En production, décommenter ce code :
-      /*
-      this.workingHoursService.createWorkingHours(hoursData).subscribe({
+      
+      this.heuresTravailService.createHeuresTravail(hoursData).subscribe({
         next: (newHours) => {
-          this.workingHours.push(newHours);
-          this.workingHoursForm.reset();
-          this.isAddingWorkingHours = false;
+          this.heuresTravail.push(newHours);
+          this.heuresTravailForm.reset();
+          this.isAddingHeuresTravail = false;
           console.log('Heures de travail ajoutées :', newHours);
+          
+          Swal.fire({
+            icon: 'success',
+            title: 'Succès',
+            text: 'Les heures de travail ont été ajoutées avec succès.',
+            confirmButtonText: 'OK'
+          });
         },
         error: (error) => {
           console.error('Erreur lors de l\'ajout des heures :', error);
+          
+          Swal.fire({
+            icon: 'error',
+            title: 'Erreur',
+            text: 'Impossible d\'ajouter les heures de travail.',
+            confirmButtonText: 'OK'
+          });
         }
       });
-      */
     }
   }
 
-  editWorkingHours(hours: any): void {
+  editHeuresTravail(hours: HeuresTravailResponse): void {
     console.log('Modifier les heures :', hours);
     // Remplir le formulaire avec les données des heures
-    this.workingHoursForm.patchValue({
-      dayOfWeek: hours.dayOfWeek,
-      openingTime: hours.openingTime,
-      closingTime: hours.closingTime,
-      isClosed: hours.isClosed
+    this.heuresTravailForm.patchValue({
+      jourSemaine: hours.jourSemaine,
+      heureOuverture: hours.heureOuverture,
+      heureFermeture: hours.heureFermeture,
+      estFerme: hours.estFerme
     });
-    this.isAddingWorkingHours = true;
+    this.isAddingHeuresTravail = true;
   }
 
-  deleteWorkingHours(hoursId: string): void {
-    this.workingHours = this.workingHours.filter(hours => hours.id !== hoursId);
+  deleteHeuresTravail(hoursId: string): void {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Cette action supprimera définitivement ces heures de travail.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.heuresTravailService.deleteHeuresTravail(hoursId).subscribe({
+          next: () => {
+            this.heuresTravail = this.heuresTravail.filter(hours => hours.trackingId !== hoursId);
     console.log('Heures de travail supprimées :', hoursId);
+            
+            Swal.fire({
+              icon: 'success',
+              title: 'Supprimé',
+              text: 'Les heures de travail ont été supprimées avec succès.',
+              confirmButtonText: 'OK'
+            });
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression des heures :', error);
+            
+            Swal.fire({
+              icon: 'error',
+              title: 'Erreur',
+              text: 'Impossible de supprimer les heures de travail.',
+              confirmButtonText: 'OK'
+            });
+          }
+        });
+      }
+    });
   }
 
-  cancelAddWorkingHours(): void {
-    this.workingHoursForm.reset();
-    this.isAddingWorkingHours = false;
+  cancelAddHeuresTravail(): void {
+    this.heuresTravailForm.reset();
+    this.isAddingHeuresTravail = false;
   }
 
-  getDayName(dayOfWeek: string): string {
+  getDayName(jourSemaine: string): string {
     const days: { [key: string]: string } = {
       'lundi': 'Lundi',
       'mardi': 'Mardi',
@@ -895,6 +1305,121 @@ export class DetailRestaurant implements OnInit {
       'samedi': 'Samedi',
       'dimanche': 'Dimanche'
     };
-    return days[dayOfWeek] || dayOfWeek;
+    return days[jourSemaine] || jourSemaine;
+  }
+
+
+  // Méthodes pour gérer la navigation du carousel des menus
+  getCurrentMenuImageIndex(menuId: string): number {
+    return this.menuCurrentImages[menuId] || 0;
+  }
+
+  setCurrentMenuImageIndex(menuId: string, index: number): void {
+    this.menuCurrentImages[menuId] = index;
+  }
+
+  previousMenuImage(menuId: string, totalImages: number): void {
+    const currentIndex = this.getCurrentMenuImageIndex(menuId);
+    const newIndex = currentIndex > 0 ? currentIndex - 1 : totalImages - 1;
+    this.setCurrentMenuImageIndex(menuId, newIndex);
+  }
+
+  nextMenuImage(menuId: string, totalImages: number): void {
+    const currentIndex = this.getCurrentMenuImageIndex(menuId);
+    const newIndex = currentIndex < totalImages - 1 ? currentIndex + 1 : 0;
+    this.setCurrentMenuImageIndex(menuId, newIndex);
+  }
+
+  goToMenuImage(menuId: string, index: number): void {
+    this.setCurrentMenuImageIndex(menuId, index);
+  }
+
+  // Propriétés pour le modal de détails de menu
+  selectedMenu: any | null = null;
+  isMenuModalOpen: boolean = false;
+  modalCurrentImageIndex: number = 0;
+
+  // Modal détails politique
+  selectedPolitique: PolitiqueRestaurantResponse | null = null;
+  isPolitiqueModalOpen: boolean = false;
+
+  // Modal détails service
+  selectedService: RestaurantServiceResponse | null = null;
+  isServiceModalOpen: boolean = false;
+
+  // Méthodes pour le modal de détails de menu
+  viewMenuDetails(menu: any): void {
+    console.log('Voir détails du menu :', menu);
+    this.selectedMenu = menu;
+    this.modalCurrentImageIndex = 0; // Réinitialiser l'index du modal
+    this.isMenuModalOpen = true;
+  }
+
+  closeMenuModal(): void {
+    this.isMenuModalOpen = false;
+    this.selectedMenu = null;
+  }
+
+  // Méthodes pour le modal de politique
+  viewPolitiqueDetails(politique: PolitiqueRestaurantResponse): void {
+    console.log('Voir détails de la politique :', politique);
+    this.selectedPolitique = politique;
+    this.isPolitiqueModalOpen = true;
+  }
+
+  closePolitiqueModal(): void {
+    this.isPolitiqueModalOpen = false;
+    this.selectedPolitique = null;
+  }
+
+  formatPolitiqueContent(content: string | undefined): string {
+    if (!content) return '';
+    return content.replace(/\n/g, '<br>');
+  }
+
+  // Méthodes pour le modal de service
+  viewServiceDetails(service: RestaurantServiceResponse): void {
+    console.log('Voir détails du service :', service);
+    this.selectedService = service;
+    this.isServiceModalOpen = true;
+  }
+
+  closeServiceModal(): void {
+    this.isServiceModalOpen = false;
+    this.selectedService = null;
+  }
+
+  // Méthodes spécifiques pour le carrousel du modal
+  getModalCurrentImageIndex(): number {
+    return this.modalCurrentImageIndex;
+  }
+
+  setModalCurrentImageIndex(index: number): void {
+    this.modalCurrentImageIndex = index;
+  }
+
+  previousModalImage(totalImages: number): void {
+    const newIndex = this.modalCurrentImageIndex > 0 ? this.modalCurrentImageIndex - 1 : totalImages - 1;
+    this.setModalCurrentImageIndex(newIndex);
+  }
+
+  nextModalImage(totalImages: number): void {
+    const newIndex = this.modalCurrentImageIndex < totalImages - 1 ? this.modalCurrentImageIndex + 1 : 0;
+    this.setModalCurrentImageIndex(newIndex);
+  }
+
+  goToModalImage(index: number): void {
+    this.setModalCurrentImageIndex(index);
+  }
+
+  // Méthode pour obtenir le nom de l'état du menu
+  getMenuEtatName(etat: string): string {
+    const etats: { [key: string]: string } = {
+      'DISPONIBLE': 'Disponible',
+      'INDISPONIBLE': 'Indisponible',
+      'EN_PREPARATION': 'En préparation',
+      'EPUISE': 'Épuisé'
+    };
+    return etats[etat] || etat;
   }
 }

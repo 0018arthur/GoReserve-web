@@ -9,7 +9,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   if (token) {
-    console.log(" Ajout du token dans l’en-tête pour :", req.url);
+    console.log(" Ajout du token dans l'en-tête pour :", req.url);
+    console.log("Token utilisé :", token.substring(0, 20) + "...");
 
     const cloned = req.clone({
       setHeaders: {
@@ -18,6 +19,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     });
 
     return next(cloned);
+  } else {
+    console.log("Aucun token trouvé pour :", req.url);
   }
 
   return next(req);

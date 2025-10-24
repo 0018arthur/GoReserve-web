@@ -23,6 +23,10 @@ export class ReservationChambreService {
     return this.http.get<ReservationChambreResponse>(`${this.apiUrlReservationChambre}${trackingId}`);
   }
 
+  getReservationsByGerant(gerantId: string): Observable<ReservationChambreResponse[]> {
+    return this.http.get<ReservationChambreResponse[]>(`${this.apiUrlReservationChambre}gerant/${gerantId}`);
+  }  
+
   createReservation(reservationRequest: ReservationChambreRequest): Observable<ReservationChambreResponse> {
     return this.http.post<ReservationChambreResponse>(this.apiUrlReservationChambre, reservationRequest);
   }

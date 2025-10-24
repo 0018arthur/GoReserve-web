@@ -41,8 +41,11 @@ export class Login implements OnInit{
               this.serviceAuth.setUser(user);
               console.log("Utilisateur enregistré dans le localStorage !");
 
-              if (user.role === "CLIENT" || user.role === "LIVREUR") {
+              if (user.role === "CLIENT") {
                 this.router.navigate(['/goreserve']);
+              } 
+              else if (user.role === "LIVREUR") {
+                this.router.navigate(['livreur/tableau-de-bord']);
               } 
               else if (user.role === "GERANT") {
                 this.router.navigate(['gerant/tableau-de-bord']);

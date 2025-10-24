@@ -1,0 +1,212 @@
+<!-- =======================
+Page Commander START -->
+<section class="pt-4 pt-md-5">
+	<div class="container">
+		<div class="row">
+			<div class="col-12">
+				<!-- Titre de la page -->
+				<div class="d-sm-flex justify-content-between align-items-center mb-4">
+					<h1 class="mb-2 mb-sm-0"><i class="bi bi-cart-check me-2"></i>Finaliser ma commande</h1>
+					<button class="btn btn-outline-secondary btn-sm" (click)="retourPanier()">
+						<i class="bi bi-arrow-left me-1"></i>Retour au panier
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="row g-4">
+			<!-- Formulaire de commande -->
+			<div class="col-lg-8">
+				<div class="card shadow">
+					<div class="card-header bg-light border-bottom">
+						<h5 class="mb-0"><i class="bi bi-truck me-2"></i>Informations de livraison</h5>
+					</div>
+					<div class="card-body">
+						<!-- Informations restaurant -->
+						<div class="alert alert-info" role="alert">
+							<h6 class="alert-heading"><i class="bi bi-shop me-2"></i>{{ getRestaurantNom() }}</h6>
+							<p class="mb-0 small">
+								<i class="bi bi-geo-alt me-1"></i>{{ getRestaurantAdresse() }}
+							</p>
+						</div>
+
+						<!-- Formulaire -->
+						<form [formGroup]="commandeForm">
+							<!-- Adresse de livraison -->
+							<div class="mb-4">
+								<label for="adresseLivraison" class="form-label fw-bold">
+									<i class="bi bi-pin-map me-2"></i>Adresse de livraison *
+								</label>
+								<textarea class="form-control" 
+										  id="adresseLivraison" 
+										  formControlName="adresseLivraison"
+										  rows="3"
+										  placeholder="Ex: Quartier Cité Verte, Rue des Palmiers, Immeuble Le Parc, Appartement 3B"
+										  [class.is-invalid]="commandeForm.get('adresseLivraison')?.invalid && commandeForm.get('adresseLivraison')?.touched"></textarea>
+								<div class="form-text">
+									Soyez précis pour faciliter la livraison (quartier, rue, point de repère, étage, etc.)
+								</div>
+								<div class="invalid-feedback" *ngIf="commandeForm.get('adresseLivraison')?.invalid && commandeForm.get('adresseLivraison')?.touched">
+									L'adresse de livraison est requise (minimum 10 caractères).
+								</div>
+							</div>
+
+							<!-- Bouton calculer frais -->
+							<div class="mb-4">
+								<button type="button" 
+										class="btn btn-primary" 
+										(click)="calculerFraisLivraison()"
+										[disabled]="isCalculatingDistance || commandeForm.get('adresseLivraison')?.invalid">
+									<span *ngIf="!isCalculatingDistance">
+										<i class="bi bi-calculator me-2"></i>Calculer les frais de livraison
+									</span>
+									<span *ngIf="isCalculatingDistance">
+										<span class="spinner-border spinner-border-sm me-2" role="status"></span>
+										Calcul en cours...
+									</span>
+								</button>
+								
+								<!-- Résultat du calcul -->
+								<div class="alert alert-success mt-3" role="alert" *ngIf="fraisLivraison > 0">
+									<div class="d-flex justify-content-between align-items-center">
+										<div>
+											<strong><i class="bi bi-check-circle me-2"></i>Frais calculés</strong>
+											<p class="mb-0 small">Distance: {{ distanceKm }} km × {{ tarifParKm }} FCFA/km</p>
+										</div>
+										<h4 class="mb-0 text-success">{{ fraisLivraison }} FCFA</h4>
+									</div>
+								</div>
+							</div>
+
+							<hr>
+
+							<!-- Mode de paiement -->
+							<div class="mb-4">
+								<label class="form-label fw-bold">
+									<i class="bi bi-credit-card me-2"></i>Mode de paiement *
+								</label>
+								<div class="row g-3">
+									<div class="col-md-6">
+										<div class="form-check card p-3 h-100">
+											<input class="form-check-input" 
+												   type="radio" 
+												   formControlName="modePaiement" 
+												   value="ESPECES" 
+												   id="especes">
+											<label class="form-check-label w-100" for="especes">
+												<div class="d-flex align-items-center">
+													<i class="bi bi-cash-coin fs-3 me-3 text-success"></i>
+													<div>
+														<strong>Espèces</strong>
+														<p class="mb-0 small text-muted">Paiement à la livraison</p>
+													</div>
+												</div>
+											</label>
+										</div>
+									</div>
+									<div class="col-md-6">
+										<div class="form-check card p-3 h-100">
+											<input class="form-check-input" 
+												   type="radio" 
+												   formControlName="modePaiement" 
+												   value="MOBILE_MONEY" 
+												   id="mobileMoney">
+											<label class="form-check-label w-100" for="mobileMoney">
+												<div class="d-flex align-items-center">
+													<i class="bi bi-phone fs-3 me-3 text-primary"></i>
+													<div>
+														<strong>Mobile Money</strong>
+														<p class="mb-0 small text-muted">Orange Money, MTN, Moov</p>
+													</div>
+												</div>
+											</label>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Commentaires -->
+							<div class="mb-3">
+								<label for="commentaires" class="form-label fw-bold">
+									<i class="bi bi-chat-dots me-2"></i>Commentaires (optionnel)
+								</label>
+								<textarea class="form-control" 
+										  id="commentaires" 
+										  formControlName="commentaires"
+										  rows="2"
+										  placeholder="Instructions spéciales pour la livraison..."></textarea>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<!-- Résumé de la commande -->
+			<div class="col-lg-4">
+				<div class="card shadow sticky-top" style="top: 100px;">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0 text-white"><i class="bi bi-receipt me-2"></i>Récapitulatif</h5>
+					</div>
+					<div class="card-body">
+						<!-- Articles -->
+						<h6 class="mb-3">Articles ({{ panierItems.length }})</h6>
+						<div class="mb-2 small" *ngFor="let item of panierItems">
+							<div class="d-flex justify-content-between">
+								<span>{{ item.nom }} (x{{ item.quantite }})</span>
+								<span class="fw-bold">{{ (item.prix * item.quantite).toFixed(2) }} FCFA</span>
+							</div>
+						</div>
+						
+						<hr>
+
+						<!-- Totaux -->
+						<div class="mb-2">
+							<div class="d-flex justify-content-between">
+								<span>Sous-total :</span>
+								<span class="fw-bold">{{ totalArticles.toFixed(2) }} FCFA</span>
+							</div>
+						</div>
+						<div class="mb-2">
+							<div class="d-flex justify-content-between">
+								<span>Frais de livraison :</span>
+								<span class="fw-bold" [class.text-info]="fraisLivraison === 0" [class.text-success]="fraisLivraison > 0">
+									<span *ngIf="fraisLivraison === 0">À calculer</span>
+									<span *ngIf="fraisLivraison > 0">{{ fraisLivraison }} FCFA</span>
+								</span>
+							</div>
+						</div>
+						
+						<hr class="my-3">
+						
+						<div class="d-flex justify-content-between mb-3">
+							<h5 class="mb-0">Total :</h5>
+							<h5 class="mb-0 text-success">{{ totalCommande.toFixed(2) }} FCFA</h5>
+						</div>
+
+						<!-- Bouton commander -->
+						<button class="btn btn-success w-100 mb-2" 
+								(click)="passerCommande()"
+								[disabled]="isSubmittingCommande || commandeForm.invalid || fraisLivraison === 0">
+							<span *ngIf="!isSubmittingCommande">
+								<i class="bi bi-check-circle me-2"></i>Confirmer la commande
+							</span>
+							<span *ngIf="isSubmittingCommande">
+								<span class="spinner-border spinner-border-sm me-2" role="status"></span>
+								Traitement...
+							</span>
+						</button>
+
+						<!-- Informations -->
+						<div class="text-center small text-muted">
+							<i class="bi bi-shield-check me-1"></i>
+							Commande sécurisée
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- =======================
+Page Commander END -->
+

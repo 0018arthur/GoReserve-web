@@ -4,12 +4,27 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EtablissementResponse } from '../../../models/EtablissementResponse';
 import { EtablissementService } from '../../../services/etablissement/etablissement';
 import { HotelServiceService } from '../../../services/hotel-service/hotel-service.service';
-import { HotelService, HotelServiceRequest } from '../../../models/HotelService';
-import { HotelEquipmentService } from '../../../services/hotel-equipment/hotel-equipment.service';
-import { HotelEquipment, HotelEquipmentRequest } from '../../../models/HotelEquipment';
-import { HotelPolicyService } from '../../../services/hotel-policy/hotel-policy.service';
-import { HotelPolicy, HotelPolicyRequest } from '../../../models/HotelPolicy';
+import { HotelServiceRequest } from '../../../models/HotelServiceRequest';
+import { HotelServiceResponse } from '../../../models/HotelServiceResponse';
+import { PolitiqueHotelService } from '../../../services/politique-hotel/politique-hotel.service';
+import { PolitiqueHotelRequest } from '../../../models/PolitiqueHotelRequest';
+import { PolitiqueHotelResponse } from '../../../models/PolitiqueHotelResponse';
+import { EquipementHotelService } from '../../../services/equipement-hotel/equipement-hotel.service';
+import { EquipementHotelRequest } from '../../../models/EquipementHotelRequest';
+import { EquipementHotelResponse } from '../../../models/EquipementHotelResponse';
+import { ChambreService } from '../../../services/chambre/chambre';
+import { ChambreRequest } from '../../../models/ChambreRequest';
 import { environment } from '../../../../environments/environment.development';
+import Swal, { SweetAlertResult } from 'sweetalert2';
+
+
+
+interface FilePreview {
+  name: string;
+  size: string;
+  preview: string;
+  file: File;
+}
 
 @Component({
   selector: 'app-detail-hotel',
@@ -20,14 +35,19 @@ import { environment } from '../../../../environments/environment.development';
 export class DetailHotel implements OnInit {
   hotel: EtablissementResponse | null = null;
   hotelImages: string[] = [];
-  hotelServices: any[] = [];
-  hotelEquipments: any[] = [];
-  hotelPolicies: any[] = [];
+  hotelServices: HotelServiceResponse[] = [];
+  hotelEquipments: EquipementHotelResponse[] = [];
+  hotelPolitiques: PolitiqueHotelResponse[] = [];
   hotelChambres: any[] = [];
   isLoading: boolean = true;
   error: string = '';
   protected apiUrl = environment.apiUrl;
   protected baseUrl = environment.baseUrl;
+
+
+  // Gestion des carousels de chambres
+  chambreCurrentImages: { [key: string]: number } = {};
+  modalCurrentImageIndex: number = 0;
 
   // Formulaire pour l'ajout de service
   serviceForm: FormGroup;
@@ -38,67 +58,85 @@ export class DetailHotel implements OnInit {
   isAddingEquipment: boolean = false;
 
   // Formulaire pour l'ajout de politique
-  policyForm: FormGroup;
-  isAddingPolicy: boolean = false;
+  politiqueForm: FormGroup;
+  isAddingPolitique: boolean = false;
 
   // Formulaire pour l'ajout de chambre
   chambreForm: FormGroup;
   isAddingChambre: boolean = false;
-  selectedChambreImages: any[] = [];
+  selectedChambreImages: FilePreview[] = [];
+  chambreImageFiles: File[] = [];
   chambreEquipments: any[] = [];
   chambreServices: any[] = [];
+  isSubmittingChambre: boolean = false;
+
+  // Modal détails chambre
+  selectedChambre: any | null = null;
+  isChambreModalOpen: boolean = false;
+
+  // Modal détails politique
+  selectedPolitique: PolitiqueHotelResponse | null = null;
+  isPolitiqueModalOpen: boolean = false;
+
+  // Modal détails équipement
+  selectedEquipement: EquipementHotelResponse | null = null;
+  isEquipementModalOpen: boolean = false;
+
+  // Modal détails service
+  selectedService: HotelServiceResponse | null = null;
+  isServiceModalOpen: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private etablissementService: EtablissementService,
     private hotelServiceService: HotelServiceService,
-    private hotelEquipmentService: HotelEquipmentService,
-    private hotelPolicyService: HotelPolicyService,
+    private equipementHotelService: EquipementHotelService,
+    private politiqueHotelService: PolitiqueHotelService,
+    private chambreService: ChambreService,
     private fb: FormBuilder
   ) {
     this.serviceForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      category: ['', Validators.required],
+      nom: ['', [Validators.required, Validators.minLength(2)]],
+      categorie: ['', Validators.required],
       description: [''],
-      price: [0, [Validators.min(0)]],
-      duration: [''],
-      availability: ['24h', Validators.required],
-      status: ['active', Validators.required],
-      requiresReservation: [false]
+      typePrix: ['GRATUIT', Validators.required],
+      prix: [0, [Validators.min(0)]],
+      duree: [''],
+      disponibilite: ['H24', Validators.required],
+      statut: ['ACTIF', Validators.required],
+      reservationRequise: [false]
     });
+
+    // Initialiser l'état du prix selon typePrix
+    this.onTypePrixChange();
 
     this.equipmentForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      category: ['', Validators.required],
+      nom: ['', [Validators.required, Validators.minLength(2)]],
+      categorie: ['', Validators.required],
       description: [''],
-      quantity: [1, [Validators.required, Validators.min(1)]],
-      condition: ['good', Validators.required],
-      location: [''],
-      brand: [''],
-      model: [''],
-      purchaseDate: [''],
-      warrantyExpiry: [''],
-      status: ['active', Validators.required]
+      quantite: [1, [Validators.required, Validators.min(1)]],
+      localisation: [''],
+      statut: ['ACTIF', Validators.required]
     });
 
-    this.policyForm = this.fb.group({
-      title: ['', [Validators.required, Validators.minLength(2)]],
-      category: ['', Validators.required],
+    this.politiqueForm = this.fb.group({
+      titre: ['', [Validators.required, Validators.minLength(2)]],
+      categorie: ['', Validators.required],
       description: ['', Validators.required],
-      content: ['', Validators.required],
-      priority: ['medium', Validators.required],
-      applicableTo: ['all_guests', Validators.required],
-      effectiveDate: [''],
-      expiryDate: [''],
-      isActive: [true],
-      isMandatory: [false]
+      contenu: ['', Validators.required],
+      priorite: ['MOYENNE', Validators.required],
+      applicableA: ['tous_clients', Validators.required],
+      dateEffet: [''],
+      dateExpiration: [''],
+      statut: ['ACTIF', Validators.required]
     });
 
     this.chambreForm = this.fb.group({
       numero: ['', [Validators.required, Validators.min(1)]],
       type: ['', Validators.required],
       prixParNuit: ['', [Validators.required, Validators.min(0)]],
+      prixReservation: ['', [Validators.required, Validators.min(0)]],
       capacite: [2, [Validators.min(1), Validators.max(10)]],
       description: ['', Validators.required],
       surface: ['', Validators.required],
@@ -130,7 +168,7 @@ export class DetailHotel implements OnInit {
         this.loadHotelImages(hotel.trackingId);
         this.loadHotelServices(hotel.trackingId);
         this.loadHotelEquipments(hotel.trackingId);
-        this.loadHotelPolicies(hotel.trackingId);
+        this.loadHotelPolitiques(hotel.trackingId);
         this.loadHotelChambres(hotel.trackingId);
         this.isLoading = false;
         console.log('Détails de l\'hôtel chargés :', hotel);
@@ -222,23 +260,17 @@ export class DetailHotel implements OnInit {
 
   // Méthodes pour la gestion des services
   loadHotelServices(hotelId: string): void {
-    // Pour la démonstration, utiliser les données de démonstration
-    this.hotelServices = this.getDemoServices();
-    
-    // En production, décommenter ce code :
-    /*
-    this.hotelServiceService.getHotelServices(hotelId).subscribe({
+    this.hotelServiceService.getHotelServicesByEtablissement(hotelId).subscribe({
       next: (services) => {
-        this.hotelServices = services;
-        console.log('Services de l\'hôtel chargés :', services);
+        this.hotelServices = services || [];
+        console.log('Services de l\'hôtel chargés :', this.hotelServices);
       },
       error: (error) => {
         console.error('Erreur lors du chargement des services :', error);
-        // En cas d'erreur, initialiser avec des données de démonstration
-        this.hotelServices = this.getDemoServices();
+        // Fallback démo
+        this.hotelServices = this.getDemoServices() as unknown as HotelServiceResponse[];
       }
     });
-    */
   }
 
   // Données de démonstration pour les services
@@ -321,84 +353,123 @@ export class DetailHotel implements OnInit {
 
   // Ajouter un nouveau service
   addService(): void {
-    if (this.serviceForm.valid && this.hotel) {
-      const serviceData = {
-        ...this.serviceForm.value,
-        hotelId: this.hotel.trackingId
-      };
+    if (this.serviceForm.invalid || !this.hotel) return;
 
-      // Pour la démonstration, ajouter le service localement
-      const newService = {
-        id: Date.now(),
-        ...serviceData
-      };
-      this.hotelServices.push(newService);
-      this.serviceForm.reset();
-      this.isAddingService = false;
-      console.log('Service ajouté avec succès :', newService);
+    const request: HotelServiceRequest = {
+      nom: this.serviceForm.value.nom,
+      categorie: this.serviceForm.value.categorie,
+      description: this.serviceForm.value.description,
+      typePrix: this.serviceForm.value.typePrix,
+      prix: this.serviceForm.value.prix,
+      duree: this.serviceForm.value.duree,
+      disponibilite: this.serviceForm.value.disponibilite,
+      statut: this.serviceForm.value.statut,
+      reservationRequise: this.serviceForm.value.reservationRequise,
+      etablissementTrackingId: this.hotel.trackingId
+    };
 
-      // En production, décommenter ce code :
-      /*
-      this.hotelServiceService.createService(serviceData).subscribe({
-        next: (newService) => {
-          this.hotelServices.push(newService);
-          this.serviceForm.reset();
-          this.isAddingService = false;
-          console.log('Service ajouté avec succès :', newService);
-        },
-        error: (error) => {
-          console.error('Erreur lors de l\'ajout du service :', error);
-        }
-      });
-      */
-    }
+    this.hotelServiceService.createHotelService(request).subscribe({
+      next: (created) => {
+        if (created) this.hotelServices.unshift(created);
+        this.serviceForm.reset();
+        this.isAddingService = false;
+        console.log('Service hôtel créé :', created);
+        
+        Swal.fire({
+          title: 'Succès !',
+          text: 'Le service a été ajouté avec succès.',
+          icon: 'success',
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la création du service hôtel :', error);
+        Swal.fire({
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de l\'ajout du service.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
   }
 
   // Supprimer un service
-  deleteService(serviceId: number): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce service ?')) {
-      // Pour la démonstration, supprimer localement
-      this.hotelServices = this.hotelServices.filter(s => s.id !== serviceId);
-      console.log('Service supprimé avec succès');
+  deleteService(serviceId: any): void {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce service ?')) return;
 
-      // En production, décommenter ce code :
-      /*
-      this.hotelServiceService.deleteService(serviceId).subscribe({
-        next: () => {
-          this.hotelServices = this.hotelServices.filter(s => s.id !== serviceId);
-          console.log('Service supprimé avec succès');
-        },
-        error: (error) => {
-          console.error('Erreur lors de la suppression du service :', error);
-        }
-      });
-      */
+    // Supporte id (démo) ou trackingId (réel)
+    let trackingId: string | undefined = typeof serviceId === 'string' ? serviceId : undefined;
+    if (!trackingId) {
+      const found = this.hotelServices.find((s: any) => (s as any).id === serviceId);
+      trackingId = found?.trackingId;
     }
+    if (!trackingId) {
+      console.warn('Impossible de déterminer le trackingId du service');
+      return;
+    }
+
+    this.hotelServiceService.deleteHotelService(trackingId).subscribe({
+      next: () => {
+        this.hotelServices = this.hotelServices.filter(s => s.trackingId !== trackingId);
+        console.log('Service supprimé avec succès');
+        Swal.fire({
+          icon: 'success',
+          title: 'Supprimé !',
+          text: 'Le service a été supprimé avec succès.',
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la suppression du service :', error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la suppression du service.',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
   }
 
   // Modifier le statut d'un service
-  toggleServiceStatus(service: any): void {
-    const newStatus = service.status === 'active' ? 'inactive' : 'active';
-    
-    // Pour la démonstration, mettre à jour localement
-    service.status = newStatus;
-    console.log('Statut du service mis à jour :', service);
+  toggleServiceStatus(service: HotelServiceResponse): void {
+    const newStatut = service.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
+    const request: HotelServiceRequest = {
+      nom: service.nom,
+      categorie: service.categorie,
+      description: service.description,
+      typePrix: service.typePrix,
+      prix: service.prix,
+      duree: service.duree,
+      disponibilite: service.disponibilite,
+      statut: newStatut,
+      reservationRequise: service.reservationRequise,
+      etablissementTrackingId: service.etablissementTrackingId
+    };
 
-    // En production, décommenter ce code :
-    /*
-    this.hotelServiceService.updateServiceStatus(service.id!, newStatus).subscribe({
-      next: (updatedService) => {
-        const index = this.hotelServices.findIndex(s => s.id === service.id);
-        if (index !== -1) {
-          this.hotelServices[index] = updatedService;
-        }
-        console.log('Statut du service mis à jour :', updatedService);
+    this.hotelServiceService.updateHotelService(service.trackingId, request).subscribe({
+      next: (updated) => {
+        const index = this.hotelServices.findIndex(s => s.trackingId === service.trackingId);
+        if (index !== -1) this.hotelServices[index] = updated;
+        console.log('Statut du service mis à jour :', updated);
+        Swal.fire({
+          icon: 'success',
+          title: 'Statut mis à jour',
+          text: `Le service ${updated.nom} est maintenant ${updated.statut}.`,
+          confirmButtonText: 'OK'
+        });
       },
       error: (error) => {
         console.error('Erreur lors de la mise à jour du statut :', error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour du statut.',
+          confirmButtonText: 'OK'
+        });
       }
     });
-    */
   }
 
   // Annuler l'ajout de service
@@ -407,16 +478,30 @@ export class DetailHotel implements OnInit {
     this.isAddingService = false;
   }
 
+  // Active/désactive le champ prix selon le typePrix sélectionné
+  onTypePrixChange(): void {
+    const typePrix = this.serviceForm.get('typePrix')?.value;
+    const prixControl = this.serviceForm.get('prix');
+    if (!prixControl) return;
+
+    if (typePrix === 'GRATUIT') {
+      prixControl.disable({ emitEvent: false });
+      prixControl.setValue(0, { emitEvent: false });
+    } else {
+      prixControl.enable({ emitEvent: false });
+    }
+  }
+
   // Obtenir l'icône selon la catégorie
   getServiceIcon(category: string): string {
     const icons: { [key: string]: string } = {
-      'wellness': 'fas fa-spa',
-      'restaurant': 'fas fa-utensils',
+      'bien-etre-spa': 'fas fa-spa',
+      'restaurant-bar': 'fas fa-utensils',
       'transport': 'fas fa-car',
-      'business': 'fas fa-briefcase',
-      'recreation': 'fas fa-gamepad',
-      'concierge': 'fas fa-concierge-bell',
-      'other': 'fas fa-cog'
+      'services-affaires': 'fas fa-briefcase',
+      'loisirs-divertissement': 'fas fa-gamepad',
+      'conciergerie': 'fas fa-concierge-bell',
+      'autre': 'fas fa-cog'
     };
     return icons[category] || 'fas fa-cog';
   }
@@ -424,35 +509,28 @@ export class DetailHotel implements OnInit {
   // Obtenir le nom de la catégorie en français
   getCategoryName(category: string): string {
     const categories: { [key: string]: string } = {
-      'wellness': 'Bien-être & Spa',
-      'restaurant': 'Restaurant & Bar',
+      'bien-etre-spa': 'Bien-être & Spa',
+      'restaurant-bar': 'Restaurant & Bar',
       'transport': 'Transport',
-      'business': 'Services d\'affaires',
-      'recreation': 'Loisirs & Divertissement',
-      'concierge': 'Conciergerie',
-      'other': 'Autre'
+      'services-affaires': 'Services d\'affaires',
+      'loisirs-divertissement': 'Loisirs & Divertissement',
+      'conciergerie': 'Conciergerie',
+      'autre': 'Autre'
     };
     return categories[category] || category;
   }
 
   // Méthodes pour la gestion des équipements
   loadHotelEquipments(hotelId: string): void {
-    // Pour la démonstration, utiliser les données de démonstration
-    this.hotelEquipments = this.getDemoEquipments();
-    
-    // En production, décommenter ce code :
-    /*
-    this.hotelEquipmentService.getHotelEquipments(hotelId).subscribe({
-      next: (equipments) => {
-        this.hotelEquipments = equipments;
-        console.log('Équipements de l\'hôtel chargés :', equipments);
+    this.equipementHotelService.getEquipementHotelsByEtablissement(hotelId).subscribe({
+      next: (equipements) => {
+        this.hotelEquipments = equipements;
+        console.log('Équipements chargés depuis l\'API :', equipements);
       },
       error: (error) => {
         console.error('Erreur lors du chargement des équipements :', error);
-        this.hotelEquipments = this.getDemoEquipments();
       }
     });
-    */
   }
 
   // Données de démonstration pour les équipements
@@ -584,90 +662,130 @@ export class DetailHotel implements OnInit {
   // Ajouter un nouvel équipement
   addEquipment(): void {
     if (this.equipmentForm.valid && this.hotel) {
-      const equipmentData = {
-        ...this.equipmentForm.value,
-        hotelId: this.hotel.trackingId
+      const token = localStorage.getItem('userToken');
+      const userRole = localStorage.getItem('userRole');
+      
+      if (!token || userRole !== 'GERANT') {
+        Swal.fire({
+          title: 'Erreur d\'authentification',
+          text: 'Vous devez être connecté en tant que gérant pour ajouter un équipement.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+        return;
+      }
+
+      const equipmentRequest: EquipementHotelRequest = {
+        nom: this.equipmentForm.value.nom,
+        categorie: this.equipmentForm.value.categorie,
+        description: this.equipmentForm.value.description || '',
+        quantite: this.equipmentForm.value.quantite,
+        statut: this.equipmentForm.value.statut,
+        localisation: this.equipmentForm.value.localisation || '',
+        etablissementTrackingId: this.hotel.trackingId
       };
 
-      // Pour la démonstration, ajouter l'équipement localement
-      const newEquipment = {
-        id: Date.now(),
-        ...equipmentData
-      };
-      this.hotelEquipments.push(newEquipment);
-      this.equipmentForm.reset();
-      this.isAddingEquipment = false;
-      console.log('Équipement ajouté avec succès :', newEquipment);
-
-      // En production, décommenter ce code :
-      /*
-      this.hotelEquipmentService.createEquipment(equipmentData).subscribe({
-        next: (newEquipment) => {
-          this.hotelEquipments.push(newEquipment);
+      this.equipementHotelService.createEquipementHotel(equipmentRequest).subscribe({
+        next: (equipment) => {
+          console.log('Équipement créé avec succès :', equipment);
+          this.hotelEquipments.push(equipment);
           this.equipmentForm.reset();
           this.isAddingEquipment = false;
-          console.log('Équipement ajouté avec succès :', newEquipment);
+          
+          Swal.fire({
+            title: 'Succès !',
+            text: 'L\'équipement a été ajouté avec succès.',
+            icon: 'success',
+            confirmButtonText: 'OK'
+          });
         },
         error: (error) => {
-          console.error('Erreur lors de l\'ajout de l\'équipement :', error);
+          console.error('Erreur lors de la création de l\'équipement :', error);
+          Swal.fire({
+            title: 'Erreur',
+            text: 'Une erreur est survenue lors de l\'ajout de l\'équipement.',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
         }
       });
-      */
     }
   }
 
   // Supprimer un équipement
-  deleteEquipment(equipmentId: number): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cet équipement ?')) {
-      // Pour la démonstration, supprimer localement
-      this.hotelEquipments = this.hotelEquipments.filter(e => e.id !== equipmentId);
-      console.log('Équipement supprimé avec succès');
-
-      // En production, décommenter ce code :
-      /*
-      this.hotelEquipmentService.deleteEquipment(equipmentId).subscribe({
-        next: () => {
-          this.hotelEquipments = this.hotelEquipments.filter(e => e.id !== equipmentId);
-          console.log('Équipement supprimé avec succès');
-        },
-        error: (error) => {
-          console.error('Erreur lors de la suppression de l\'équipement :', error);
-        }
-      });
-      */
-    }
+  deleteEquipment(equipmentId: string): void {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Cette action supprimera définitivement l\'équipement.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.equipementHotelService.deleteEquipementHotel(equipmentId).subscribe({
+          next: () => {
+            this.hotelEquipments = this.hotelEquipments.filter(e => e.trackingId !== equipmentId);
+            Swal.fire({
+              title: 'Supprimé !',
+              text: 'L\'équipement a été supprimé avec succès.',
+              icon: 'success',
+              confirmButtonText: 'OK'
+            });
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression de l\'équipement :', error);
+            Swal.fire({
+              title: 'Erreur',
+              text: 'Une erreur est survenue lors de la suppression de l\'équipement.',
+              icon: 'error',
+              confirmButtonText: 'OK'
+            });
+          }
+        });
+      }
+    });
   }
 
   // Modifier le statut d'un équipement
-  toggleEquipmentStatus(equipment: any): void {
-    const newStatus = equipment.status === 'active' ? 'inactive' : 'active';
+  toggleEquipmentStatus(equipment: EquipementHotelResponse): void {
+    const newStatus = equipment.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
     
-    // Pour la démonstration, mettre à jour localement
-    equipment.status = newStatus;
-    console.log('Statut de l\'équipement mis à jour :', equipment);
+    const equipmentRequest: EquipementHotelRequest = {
+      nom: equipment.nom,
+      categorie: equipment.categorie,
+      description: equipment.description || '',
+      quantite: equipment.quantite,
+      statut: newStatus,
+      localisation: equipment.localisation || '',
+      etablissementTrackingId: equipment.etablissementTrackingId
+    };
 
-    // En production, décommenter ce code :
-    /*
-    this.hotelEquipmentService.updateEquipmentStatus(equipment.id!, newStatus).subscribe({
+    this.equipementHotelService.updateEquipementHotel(equipment.trackingId, equipmentRequest).subscribe({
       next: (updatedEquipment) => {
-        const index = this.hotelEquipments.findIndex(e => e.id === equipment.id);
+        const index = this.hotelEquipments.findIndex(e => e.trackingId === equipment.trackingId);
         if (index !== -1) {
           this.hotelEquipments[index] = updatedEquipment;
         }
-        console.log('Statut de l\'équipement mis à jour :', updatedEquipment);
+        Swal.fire({
+          title: 'Succès !',
+          text: `L'équipement est maintenant ${newStatus === 'ACTIF' ? 'actif' : 'inactif'}.`,
+          icon: 'success',
+          confirmButtonText: 'OK'
+        });
       },
       error: (error) => {
         console.error('Erreur lors de la mise à jour du statut :', error);
+        Swal.fire({
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour du statut.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
       }
     });
-    */
-  }
-
-  // Marquer un équipement pour maintenance
-  markForMaintenance(equipment: any): void {
-    equipment.status = 'maintenance';
-    equipment.condition = 'maintenance';
-    console.log('Équipement marqué pour maintenance :', equipment);
   }
 
   // Annuler l'ajout d'équipement
@@ -679,14 +797,14 @@ export class DetailHotel implements OnInit {
   // Obtenir l'icône selon la catégorie d'équipement
   getEquipmentIcon(category: string): string {
     const icons: { [key: string]: string } = {
-      'room': 'fas fa-bed',
-      'common': 'fas fa-building',
-      'recreation': 'fas fa-swimming-pool',
-      'business': 'fas fa-briefcase',
-      'safety': 'fas fa-shield-alt',
-      'kitchen': 'fas fa-utensils',
-      'bathroom': 'fas fa-bath',
-      'other': 'fas fa-cog'
+      'chambre': 'fas fa-bed',
+      'commun': 'fas fa-building',
+      'loisirs': 'fas fa-swimming-pool',
+      'affaires': 'fas fa-briefcase',
+      'securite': 'fas fa-shield-alt',
+      'cuisine': 'fas fa-utensils',
+      'salle-bain': 'fas fa-bath',
+      'autre': 'fas fa-cog'
     };
     return icons[category] || 'fas fa-cog';
   }
@@ -694,154 +812,25 @@ export class DetailHotel implements OnInit {
   // Obtenir le nom de la catégorie d'équipement en français
   getEquipmentCategoryName(category: string): string {
     const categories: { [key: string]: string } = {
-      'room': 'Équipements de chambre',
-      'common': 'Espaces communs',
-      'recreation': 'Loisirs & Divertissement',
-      'business': 'Services d\'affaires',
-      'safety': 'Sécurité & Sécurité',
-      'kitchen': 'Cuisine & Restauration',
-      'bathroom': 'Salle de bain',
-      'other': 'Autre'
+      'chambre': 'Équipements de chambre',
+      'commun': 'Espaces communs',
+      'loisirs': 'Loisirs & Divertissement',
+      'affaires': 'Services d\'affaires',
+      'securite': 'Sécurité & Sécurité',
+      'cuisine': 'Cuisine & Restauration',
+      'salle-bain': 'Salle de bain',
+      'autre': 'Autre'
     };
     return categories[category] || category;
   }
 
-  // Méthodes pour la gestion des politiques
-  loadHotelPolicies(hotelId: string): void {
-    // Pour la démonstration, utiliser les données de démonstration
-    this.hotelPolicies = this.getDemoPolicies();
-    
-    // En production, décommenter ce code :
-    /*
-    this.hotelPolicyService.getHotelPolicies(hotelId).subscribe({
-      next: (policies) => {
-        this.hotelPolicies = policies;
-        console.log('Politiques de l\'hôtel chargées :', policies);
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement des politiques :', error);
-        this.hotelPolicies = this.getDemoPolicies();
-      }
-    });
-    */
-  }
 
-  // Données de démonstration pour les politiques
-  getDemoPolicies(): any[] {
-    return [
-      {
-        id: 1,
-        title: 'Politique d\'annulation',
-        category: 'cancellation',
-        description: 'Conditions d\'annulation et de remboursement des réservations',
-        content: 'Les annulations sont acceptées jusqu\'à 24h avant la date d\'arrivée sans frais. Les annulations effectuées moins de 24h avant l\'arrivée seront facturées à 100% du montant de la réservation. Les remboursements seront traités dans les 5-7 jours ouvrables.',
-        priority: 'high',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        expiryDate: '2024-12-31',
-        isActive: true,
-        isMandatory: true,
-        hotelId: this.hotel?.trackingId || '0'
-      },
-      {
-        id: 2,
-        title: 'Heures de Check-in et Check-out',
-        category: 'checkin_checkout',
-        description: 'Horaires d\'arrivée et de départ des clients',
-        content: 'Check-in : 15h00 - 23h00. Check-out : 07h00 - 11h00. Les arrivées après 23h00 doivent être prévenues à l\'avance. Un service de bagagerie est disponible pour les départs tardifs.',
-        priority: 'medium',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: true,
-        hotelId: this.hotel?.trackingId || '0'
-      },
-      {
-        id: 3,
-        title: 'Politique de paiement',
-        category: 'payment',
-        description: 'Modalités de paiement acceptées et conditions',
-        content: 'Nous acceptons les cartes de crédit Visa, Mastercard, American Express et les paiements en espèces. Un dépôt de garantie peut être demandé à l\'arrivée. Les paiements par carte sont sécurisés.',
-        priority: 'high',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: true,
-        hotelId: this.hotel?.trackingId || '0'
-      },
-      {
-        id: 4,
-        title: 'Politique de non-fumeur',
-        category: 'smoking',
-        description: 'Interdiction de fumer dans l\'établissement',
-        content: 'L\'hôtel est entièrement non-fumeur. Il est strictement interdit de fumer dans les chambres, les couloirs et les espaces communs. Des amendes de 150€ peuvent être appliquées en cas de non-respect.',
-        priority: 'critical',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: true,
-        hotelId: this.hotel?.trackingId || '0'
-      },
-      {
-        id: 5,
-        title: 'Politique des animaux',
-        category: 'pet_policy',
-        description: 'Conditions d\'accueil des animaux de compagnie',
-        content: 'Les animaux de compagnie sont acceptés sur demande préalable. Frais supplémentaires de 25€/nuit. Les animaux doivent être tenus en laisse dans les espaces communs et ne pas être laissés seuls dans les chambres.',
-        priority: 'medium',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: false,
-        hotelId: this.hotel?.trackingId || '0'
-      },
-      {
-        id: 6,
-        title: 'Comportement des invités',
-        category: 'guest_behavior',
-        description: 'Règles de conduite et de respect dans l\'hôtel',
-        content: 'Nous demandons à tous nos invités de respecter les autres clients et le personnel. Le bruit excessif est interdit après 22h00. Les fêtes dans les chambres ne sont pas autorisées.',
-        priority: 'medium',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: true,
-        hotelId: this.hotel?.trackingId || '0'
-      },
-      {
-        id: 7,
-        title: 'Restrictions d\'âge',
-        category: 'age_restriction',
-        description: 'Conditions d\'âge pour les réservations',
-        content: 'Les invités doivent être âgés d\'au moins 18 ans pour effectuer une réservation. Les mineurs doivent être accompagnés d\'un adulte responsable. Une pièce d\'identité peut être demandée.',
-        priority: 'high',
-        applicableTo: 'all_guests',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: true,
-        hotelId: this.hotel?.trackingId || '0'
-      },
-      {
-        id: 8,
-        title: 'Politique de groupe',
-        category: 'other',
-        description: 'Conditions spéciales pour les réservations de groupe',
-        content: 'Pour les réservations de 10 chambres ou plus, des conditions spéciales s\'appliquent. Un acompte de 30% est requis à la réservation. Annulation possible jusqu\'à 30 jours avant l\'arrivée.',
-        priority: 'medium',
-        applicableTo: 'group_bookings',
-        effectiveDate: '2023-01-01',
-        isActive: true,
-        isMandatory: false,
-        hotelId: this.hotel?.trackingId || '0'
-      }
-    ];
-  }
 
   // Ajouter une nouvelle politique
   addPolicy(): void {
-    if (this.policyForm.valid && this.hotel) {
+    if (this.politiqueForm.valid && this.hotel) {
       const policyData = {
-        ...this.policyForm.value,
+        ...this.politiqueForm.value,
         hotelId: this.hotel.trackingId
       };
 
@@ -850,16 +839,16 @@ export class DetailHotel implements OnInit {
         id: Date.now(),
         ...policyData
       };
-      this.hotelPolicies.push(newPolicy);
-      this.policyForm.reset();
-      this.isAddingPolicy = false;
+      this.hotelPolitiques.push(newPolicy);
+      this.politiqueForm.reset();
+      this.isAddingPolitique = false;
       console.log('Politique ajoutée avec succès :', newPolicy);
 
       // En production, décommenter ce code :
       /*
       this.hotelPolicyService.createPolicy(policyData).subscribe({
         next: (newPolicy) => {
-          this.hotelPolicies.push(newPolicy);
+          this.hotelPolitiques.push(newPolicy);
           this.policyForm.reset();
           this.isAddingPolicy = false;
           console.log('Politique ajoutée avec succès :', newPolicy);
@@ -873,17 +862,17 @@ export class DetailHotel implements OnInit {
   }
 
   // Supprimer une politique
-  deletePolicy(policyId: number): void {
+  deletePolicy(policyId: string): void {
     if (confirm('Êtes-vous sûr de vouloir supprimer cette politique ?')) {
       // Pour la démonstration, supprimer localement
-      this.hotelPolicies = this.hotelPolicies.filter(p => p.id !== policyId);
+      this.hotelPolitiques = this.hotelPolitiques.filter(p => p.trackingId !== policyId);
       console.log('Politique supprimée avec succès');
 
       // En production, décommenter ce code :
       /*
       this.hotelPolicyService.deletePolicy(policyId).subscribe({
         next: () => {
-          this.hotelPolicies = this.hotelPolicies.filter(p => p.id !== policyId);
+          this.hotelPolitiques = this.hotelPolitiques.filter(p => p.id !== policyId);
           console.log('Politique supprimée avec succès');
         },
         error: (error) => {
@@ -903,9 +892,9 @@ export class DetailHotel implements OnInit {
     /*
     this.hotelPolicyService.togglePolicyStatus(policy.id!, policy.isActive).subscribe({
       next: (updatedPolicy) => {
-        const index = this.hotelPolicies.findIndex(p => p.id === policy.id);
+        const index = this.hotelPolitiques.findIndex(p => p.id === policy.id);
         if (index !== -1) {
-          this.hotelPolicies[index] = updatedPolicy;
+          this.hotelPolitiques[index] = updatedPolicy;
         }
         console.log('Statut de la politique mis à jour :', updatedPolicy);
       },
@@ -924,8 +913,8 @@ export class DetailHotel implements OnInit {
 
   // Annuler l'ajout de politique
   cancelAddPolicy(): void {
-    this.policyForm.reset();
-    this.isAddingPolicy = false;
+    this.politiqueForm.reset();
+    this.isAddingPolitique = false;
   }
 
   // Obtenir l'icône selon la catégorie de politique
@@ -969,17 +958,6 @@ export class DetailHotel implements OnInit {
     return priorities[priority] || priority;
   }
 
-  // Obtenir le nom de l'applicabilité en français
-  getApplicableToName(applicableTo: string): string {
-    const applicable: { [key: string]: string } = {
-      'all_guests': 'Tous les invités',
-      'domestic_guests': 'Invités nationaux',
-      'international_guests': 'Invités internationaux',
-      'group_bookings': 'Réservations de groupe',
-      'corporate_bookings': 'Réservations d\'entreprise'
-    };
-    return applicable[applicableTo] || applicableTo;
-  }
 
   // Méthodes pour la gestion des chambres
   initializeChambreData(): void {
@@ -989,234 +967,316 @@ export class DetailHotel implements OnInit {
   }
 
   loadHotelChambres(hotelId: string): void {
-    // Pour la démonstration, utiliser les données de démonstration
-    this.hotelChambres = this.getDemoChambres();
+    console.log('Chargement des chambres pour l\'hôtel :', hotelId);
     
-    // En production, décommenter ce code :
-    /*
-    this.chambreService.getChambres(hotelId).subscribe({
+    this.chambreService.getChambres().subscribe({
       next: (chambres) => {
+        // Filtrer les chambres pour cet établissement spécifique
         this.hotelChambres = chambres;
-        console.log('Chambres de l\'hôtel chargées :', chambres);
+        console.log('Chambres de l\'hôtel chargées :', this.hotelChambres);
       },
       error: (error) => {
         console.error('Erreur lors du chargement des chambres :', error);
-        this.hotelChambres = this.getDemoChambres();
+        
+        Swal.fire({
+          icon: 'warning',
+          title: 'Données de démonstration',
+          text: 'Impossible de charger les chambres depuis le serveur. Affichage des données de démonstration.',
+          confirmButtonText: 'OK'
+        });
       }
     });
-    */
   }
 
-  // Données de démonstration pour les chambres
-  getDemoChambres(): any[] {
-    return [
-      {
-        trackingId: 'chambre-001',
-        numero: 101,
-        type: 'standard',
-        prixParNuit: 45000,
-        etat: 'disponible',
-        description: 'Chambre confortable avec vue sur le jardin',
-        capacite: 2,
-        surface: 25,
-        etage: 1,
-        vue: 'jardin',
-        images: ['assets/images/category/hotel/4by3/01.jpg'],
-        equipements: ['wifi', 'tv', 'climatisation', 'coffre_fort'],
-        services: ['nettoyage', 'reception_24h', 'parking'],
-        nomEtablissement: this.hotel?.nom || 'Hôtel Demo',
-        localisationEtablissement: this.hotel?.localisation || 'Dakar'
-      },
-      {
-        trackingId: 'chambre-002',
-        numero: 102,
-        type: 'deluxe',
-        prixParNuit: 65000,
-        etat: 'occupee',
-        description: 'Chambre de luxe avec balcon et vue sur mer',
-        capacite: 2,
-        surface: 35,
-        etage: 2,
-        vue: 'mer',
-        images: ['assets/images/category/hotel/4by3/02.jpg'],
-        equipements: ['wifi', 'tv', 'climatisation', 'minibar', 'balcon', 'coffre_fort'],
-        services: ['room_service', 'nettoyage', 'reception_24h', 'parking', 'piscine'],
-        nomEtablissement: this.hotel?.nom || 'Hôtel Demo',
-        localisationEtablissement: this.hotel?.localisation || 'Dakar'
-      },
-      {
-        trackingId: 'chambre-003',
-        numero: 201,
-        type: 'suite',
-        prixParNuit: 95000,
-        etat: 'reservee',
-        description: 'Suite spacieuse avec salon séparé',
-        capacite: 4,
-        surface: 50,
-        etage: 2,
-        vue: 'mer',
-        images: ['assets/images/category/hotel/4by3/03.jpg'],
-        equipements: ['wifi', 'tv', 'climatisation', 'minibar', 'balcon', 'coffre_fort', 'bureau'],
-        services: ['room_service', 'nettoyage', 'reception_24h', 'parking', 'piscine', 'spa', 'concierge'],
-        nomEtablissement: this.hotel?.nom || 'Hôtel Demo',
-        localisationEtablissement: this.hotel?.localisation || 'Dakar'
-      },
-      {
-        trackingId: 'chambre-004',
-        numero: 301,
-        type: 'presidentielle',
-        prixParNuit: 150000,
-        etat: 'disponible',
-        description: 'Suite présidentielle avec terrasse privée',
-        capacite: 6,
-        surface: 80,
-        etage: 3,
-        vue: 'mer',
-        images: ['assets/images/category/hotel/4by3/04.jpg'],
-        equipements: ['wifi', 'tv', 'climatisation', 'minibar', 'balcon', 'coffre_fort', 'bureau', 'jacuzzi'],
-        services: ['room_service', 'nettoyage', 'reception_24h', 'parking', 'piscine', 'spa', 'concierge', 'navette'],
-        nomEtablissement: this.hotel?.nom || 'Hôtel Demo',
-        localisationEtablissement: this.hotel?.localisation || 'Dakar'
-      },
-      {
-        trackingId: 'chambre-005',
-        numero: 103,
-        type: 'familiale',
-        prixParNuit: 75000,
-        etat: 'maintenance',
-        description: 'Chambre familiale avec lits superposés',
-        capacite: 4,
-        surface: 40,
-        etage: 1,
-        vue: 'jardin',
-        images: ['assets/images/category/hotel/4by3/05.jpg'],
-        equipements: ['wifi', 'tv', 'climatisation', 'coffre_fort', 'armoire'],
-        services: ['nettoyage', 'reception_24h', 'parking'],
-        nomEtablissement: this.hotel?.nom || 'Hôtel Demo',
-        localisationEtablissement: this.hotel?.localisation || 'Dakar'
-      }
-    ];
-  }
-
-  // Ajouter une nouvelle chambre
+  /**
+   * Ajouter une nouvelle chambre avec gestion des images
+   */
   addChambre(): void {
-    if (this.chambreForm.valid && this.hotel && this.selectedChambreImages.length >= 2) {
-      const chambreData = {
-        ...this.chambreForm.value,
-        etablissementTrackingId: this.hotel.trackingId,
-        images: this.selectedChambreImages.map(img => img.name) // En production, uploader les images
-      };
+    if (this.chambreForm.invalid) {
+      // Marquer tous les champs comme touchés pour afficher les erreurs
+      Object.keys(this.chambreForm.controls).forEach(key => {
+        this.chambreForm.controls[key].markAsTouched();
+      });
+      return;
+    }
 
-      // Pour la démonstration, ajouter la chambre localement
-      const newChambre = {
-        trackingId: 'chambre-' + Date.now(),
-        ...chambreData,
-        nomEtablissement: this.hotel.nom,
-        localisationEtablissement: this.hotel.localisation
-      };
-      this.hotelChambres.push(newChambre);
-      this.chambreForm.reset();
-      this.selectedChambreImages = [];
-      this.isAddingChambre = false;
-      console.log('Chambre ajoutée avec succès :', newChambre);
+    if (!this.hotel) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Erreur',
+        text: 'Informations de l\'hôtel non disponibles.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
 
-      // En production, décommenter ce code :
-      /*
-      this.chambreService.createChambre(chambreData).subscribe({
-        next: (newChambre) => {
-          this.hotelChambres.push(newChambre);
+    if (this.selectedChambreImages.length < 2) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Images requises',
+        text: 'Veuillez sélectionner au moins 2 images de la chambre.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+
+    this.isSubmittingChambre = true;
+
+    // Créer la chambre
+    const chambreRequest: ChambreRequest = {
+      ...this.chambreForm.value,
+      etablissementTrackingId: this.hotel.trackingId
+    };
+
+    this.chambreService.createChambre(chambreRequest).subscribe({
+      next: (chambre) => {
+        console.log("Chambre créée :", chambre);
+        
+        // Upload des images de la chambre
+        this.uploadChambreImages(chambre.trackingId);
+      },
+      error: (error) => {
+        console.error("Erreur lors de la création de la chambre :", error);
+        this.isSubmittingChambre = false;
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la création de la chambre.',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
+  }
+
+  /**
+   * Upload des images de la chambre
+   */
+  private uploadChambreImages(chambreTrackingId: string): void {
+    if (this.chambreImageFiles.length === 0) {
+      this.showChambreSuccess();
+      return;
+    }
+
+    const imagesFormData = new FormData();
+    this.chambreImageFiles.forEach(file => imagesFormData.append('files', file));
+    
+    this.chambreService.uploadImageChambre(chambreTrackingId, imagesFormData).subscribe({
+      next: (imageUrls) => {
+        console.log("Images de la chambre uploadées :", imageUrls);
+        this.loadHotelChambres(this.hotel?.trackingId || '');
+        this.showChambreSuccess();
+      },
+      error: (error) => {
+        console.error("Erreur lors de l'upload des images :", error);
+        this.isSubmittingChambre = false;
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de l\'upload des images.',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
+  }
+
+  /**
+   * Affiche le message de succès pour l'ajout de chambre
+   */
+  showChambreSuccess(): void {
+    this.isSubmittingChambre = false;
+    
+    Swal.fire({
+      title: 'Veuillez patienter...',
+      text: 'Traitement en cours',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading(); 
+      }
+    });
+
+    setTimeout(() => {
+      Swal.fire({
+        icon: 'success',
+        title: 'Chambre ajoutée !',
+        text: 'Votre chambre a été ajoutée avec succès.',
+        confirmButtonText: 'OK'
+      }).then((result: SweetAlertResult) => {
+        if (result.isConfirmed) {
+          // Réinitialiser le formulaire et recharger les chambres
           this.chambreForm.reset();
           this.selectedChambreImages = [];
+          this.chambreImageFiles = [];
           this.isAddingChambre = false;
-          console.log('Chambre ajoutée avec succès :', newChambre);
-        },
-        error: (error) => {
-          console.error('Erreur lors de l\'ajout de la chambre :', error);
+          
+          // Recharger les chambres pour afficher la nouvelle
+          if (this.hotel) {
+            this.loadHotelChambres(this.hotel.trackingId);
+          }
         }
       });
-      */
-    }
+    }, 2000);
   }
 
   // Supprimer une chambre
   deleteChambre(chambreId: string): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette chambre ?')) {
-      // Pour la démonstration, supprimer localement
-      this.hotelChambres = this.hotelChambres.filter(c => c.trackingId !== chambreId);
-      console.log('Chambre supprimée avec succès');
-
-      // En production, décommenter ce code :
-      /*
-      this.chambreService.deleteChambre(chambreId).subscribe({
-        next: () => {
-          this.hotelChambres = this.hotelChambres.filter(c => c.trackingId !== chambreId);
-          console.log('Chambre supprimée avec succès');
-        },
-        error: (error) => {
-          console.error('Erreur lors de la suppression de la chambre :', error);
-        }
-      });
-      */
-    }
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Cette action supprimera définitivement la chambre.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer !',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.chambreService.deleteChambre(chambreId).subscribe({
+          next: () => {
+            // Supprimer de la liste locale
+            this.hotelChambres = this.hotelChambres.filter(c => c.trackingId !== chambreId);
+            console.log('Chambre supprimée avec succès');
+            
+            Swal.fire({
+              icon: 'success',
+              title: 'Supprimé !',
+              text: 'La chambre a été supprimée avec succès.',
+              confirmButtonText: 'OK'
+            });
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression de la chambre :', error);
+            
+            Swal.fire({
+              icon: 'error',
+              title: 'Erreur',
+              text: 'Une erreur est survenue lors de la suppression de la chambre.',
+              confirmButtonText: 'OK'
+            });
+          }
+        });
+      }
+    });
   }
 
   // Modifier le statut d'une chambre
   toggleChambreStatus(chambre: any): void {
-    const newEtat = chambre.etat === 'disponible' ? 'hors_service' : 'disponible';
-    
-    // Pour la démonstration, mettre à jour localement
-    chambre.etat = newEtat;
-    console.log('Statut de la chambre mis à jour :', chambre);
+    const newStatut = chambre.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF';
+    const chambreUpdateRequest: ChambreRequest = {
+      numero: chambre.numero,
+      type: chambre.type,
+      prixParNuit: chambre.prixParNuit,
+      prixReservation: chambre.prixReservation,
+      capacite: chambre.capacite,
+      description: chambre.description,
+      surface: chambre.surface,
+      etage: chambre.etage,
+      vue: chambre.vue,
+      etat: chambre.etat,
+      wifi: chambre.wifi,
+      statut: newStatut,
+      etablissementTrackingId: chambre.etablissementTrackingId
+    };
 
-    // En production, décommenter ce code :
-    /*
-    this.chambreService.updateChambreStatus(chambre.trackingId, newEtat).subscribe({
-      next: (updatedChambre) => {
+    this.chambreService.updateChambre(chambre.trackingId, chambreUpdateRequest).subscribe({
+      next: (updated) => {
         const index = this.hotelChambres.findIndex(c => c.trackingId === chambre.trackingId);
-        if (index !== -1) {
-          this.hotelChambres[index] = updatedChambre;
-        }
-        console.log('Statut de la chambre mis à jour :', updatedChambre);
+        if (index !== -1) this.hotelChambres[index] = updated;
+        console.log('Statut de la chambre mis à jour :', updated);
+        Swal.fire({
+          icon: 'success',
+          title: 'Statut mis à jour',
+          text: `La chambre N°${updated.numero} est maintenant ${updated.statut}.`,
+          confirmButtonText: 'OK'
+        });
       },
       error: (error) => {
         console.error('Erreur lors de la mise à jour du statut :', error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour du statut.',
+          confirmButtonText: 'OK'
+        });
       }
     });
-    */
   }
 
   // Annuler l'ajout de chambre
   cancelAddChambre(): void {
     this.chambreForm.reset();
     this.selectedChambreImages = [];
+    this.chambreImageFiles = [];
     this.isAddingChambre = false;
+    this.isSubmittingChambre = false;
   }
 
-  // Gestion des images de chambre
+  /**
+   * Gère la sélection des fichiers images pour les chambres
+   */
   onChambreImagesSelect(event: any): void {
-    const files = event.target.files;
-    if (files && files.length > 0) {
-      this.selectedChambreImages = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = (e: any) => {
-            this.selectedChambreImages.push({
-              name: file.name,
-              size: this.formatFileSize(file.size),
-              preview: e.target.result,
-              file: file
-            });
-          };
-          reader.readAsDataURL(file);
-        }
+    const files = Array.from(event.target.files) as File[];
+    if (!files) return;
+
+    // Limiter à 10 fichiers maximum
+    if (files.length > 10) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Trop d\'images',
+        text: 'Vous ne pouvez sélectionner que 10 images maximum.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+
+    this.selectedChambreImages = [];
+    this.chambreImageFiles = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      
+      // Vérifier le type de fichier
+      if (!file.type.startsWith('image/')) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Fichier invalide',
+          text: `Le fichier ${file.name} n'est pas une image valide.`,
+          confirmButtonText: 'OK'
+        });
+        continue;
       }
+
+      // Vérifier la taille (max 5MB par fichier)
+      if (file.size > 5 * 1024 * 1024) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Fichier trop volumineux',
+          text: `Le fichier ${file.name} est trop volumineux (max 5MB).`,
+          confirmButtonText: 'OK'
+        });
+        continue;
+      }
+
+      // Créer l'aperçu
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.selectedChambreImages.push({
+          name: file.name,
+          size: this.formatFileSize(file.size),
+          preview: e.target.result,
+          file: file
+        });
+        this.chambreImageFiles.push(file);
+      };
+      reader.readAsDataURL(file);
     }
   }
 
+  /**
+   * Supprime une image de la sélection des chambres
+   */
   removeChambreImage(index: number): void {
     this.selectedChambreImages.splice(index, 1);
+    this.chambreImageFiles.splice(index, 1);
   }
 
   formatFileSize(bytes: number): string {
@@ -1270,10 +1330,292 @@ export class DetailHotel implements OnInit {
     return vues[vue] || vue;
   }
 
+  // Méthodes pour la gestion des politiques hôtel
+  loadHotelPolitiques(hotelId: string): void {
+    this.politiqueHotelService.getPolitiqueHotelsByEtablissement(hotelId).subscribe({
+      next: (politiques) => {
+        this.hotelPolitiques = politiques;
+        console.log('Politiques chargées depuis l\'API :', politiques);
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des politiques :', error);
+      }
+    });
+  }
+
+  addPolitique(): void {
+    if (this.politiqueForm.valid && this.hotel) {
+      const userToken = localStorage.getItem('userToken');
+      const userRole = localStorage.getItem('userRole');
+      
+      if (!userToken || userRole !== 'GERANT') {
+        Swal.fire({
+          title: 'Erreur d\'authentification',
+          text: 'Vous devez être connecté en tant que gérant pour ajouter une politique.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+        this.router.navigate(['/login']);
+        return;
+      }
+
+      const politiqueRequest: PolitiqueHotelRequest = {
+        titre: this.politiqueForm.value.titre,
+        categorie: this.politiqueForm.value.categorie,
+        description: this.politiqueForm.value.description,
+        contenu: this.politiqueForm.value.contenu,
+        priorite: this.politiqueForm.value.priorite,
+        applicableA: this.politiqueForm.value.applicableA,
+        dateEffet: this.politiqueForm.value.dateEffet,
+        dateExpiration: this.politiqueForm.value.dateExpiration,
+        statut: this.politiqueForm.value.statut,
+        etablissementTrackingId: this.hotel.trackingId
+      };
+
+      this.politiqueHotelService.createPolitiqueHotel(politiqueRequest).subscribe({
+        next: (politique) => {
+          console.log('Politique créée avec succès :', politique);
+          if (!this.hotelPolitiques) {
+            this.hotelPolitiques = [];
+          }
+          this.hotelPolitiques.push(politique);
+          this.politiqueForm.reset();
+          this.isAddingPolitique = false;
+          
+          Swal.fire({
+            title: 'Succès !',
+            text: 'La politique a été ajoutée avec succès.',
+            icon: 'success',
+            confirmButtonText: 'OK'
+          });
+        },
+        error: (error) => {
+          console.error('Erreur lors de la création de la politique :', error);
+          Swal.fire({
+            title: 'Erreur',
+            text: 'Une erreur est survenue lors de l\'ajout de la politique.',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        }
+      });
+    }
+  }
+
+  deletePolitique(politiqueId: string): void {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Cette action supprimera définitivement la politique.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer !',
+      cancelButtonText: 'Annuler'
+    }).then((result: SweetAlertResult) => {
+      if (result.isConfirmed) {
+        this.politiqueHotelService.deletePolitiqueHotel(politiqueId).subscribe({
+          next: () => {
+            if (!this.hotelPolitiques) {
+              this.hotelPolitiques = [];
+            }
+            this.hotelPolitiques = this.hotelPolitiques.filter(p => p.trackingId !== politiqueId);
+            Swal.fire({
+              title: 'Supprimé !',
+              text: 'La politique a été supprimée avec succès.',
+              icon: 'success',
+              confirmButtonText: 'OK'
+            });
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression de la politique :', error);
+            Swal.fire({
+              title: 'Erreur',
+              text: 'Une erreur est survenue lors de la suppression de la politique.',
+              icon: 'error',
+              confirmButtonText: 'OK'
+            });
+          }
+        });
+      }
+    });
+  }
+
+  togglePolitiqueStatus(politique: PolitiqueHotelResponse): void {
+    const politiqueRequest: PolitiqueHotelRequest = {
+      titre: politique.titre,
+      categorie: politique.categorie,
+      description: politique.description,
+      contenu: politique.contenu,
+      priorite: politique.priorite,
+      applicableA: politique.applicableA,
+      dateEffet: politique.dateEffet,
+      dateExpiration: politique.dateExpiration,
+      statut: politique.statut === 'ACTIF' ? 'INACTIF' : 'ACTIF',
+      etablissementTrackingId: politique.etablissementTrackingId
+    };
+
+    this.politiqueHotelService.updatePolitiqueHotel(politique.trackingId, politiqueRequest).subscribe({
+      next: (updatedPolitique) => {
+        if (!this.hotelPolitiques) {
+          this.hotelPolitiques = [];
+        }
+        const index = this.hotelPolitiques.findIndex(p => p.trackingId === politique.trackingId);
+        if (index !== -1) {
+          this.hotelPolitiques[index] = updatedPolitique;
+        }
+        Swal.fire({
+          title: 'Succès !',
+          text: `La politique est maintenant ${updatedPolitique.statut === 'ACTIF' ? 'ACTIF' : 'INACTIF'}.`,
+          icon: 'success',
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la mise à jour de la politique :', error);
+        Swal.fire({
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour de la politique.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
+  }
+
+  cancelAddPolitique(): void {
+    this.politiqueForm.reset();
+    this.isAddingPolitique = false;
+  }
+
+  getDemoPolitiques(): PolitiqueHotelResponse[] {
+    return [
+      {
+        trackingId: 'demo-policy-1',
+        titre: 'Politique d\'annulation',
+        categorie: 'annulation',
+        description: 'Conditions d\'annulation des réservations',
+        contenu: 'Les annulations sont acceptées jusqu\'à 24h avant l\'arrivée sans frais.',
+        priorite: 'HAUTE',
+        applicableA: 'tous_clients',
+        statut: 'ACTIF',
+        etablissementTrackingId: this.hotel?.trackingId || ''
+      },
+      {
+        trackingId: 'demo-policy-2',
+        titre: 'Politique de non-fumeur',
+        categorie: 'non_fumeur',
+        description: 'Interdiction de fumer dans l\'établissement',
+        contenu: 'Il est strictement interdit de fumer dans toutes les zones intérieures.',
+        priorite: 'CRITIQUE',
+        applicableA: 'tous_clients',
+        statut: 'ACTIF',
+        etablissementTrackingId: this.hotel?.trackingId || ''
+      }
+    ];
+  }
+
+  getPolitiqueIcon(category: string): string {
+    const icons: { [key: string]: string } = {
+      'annulation': 'fas fa-ban',
+      'checkin_checkout': 'fas fa-clock',
+      'paiement': 'fas fa-credit-card',
+      'comportement_invites': 'fas fa-users',
+      'politique_animaux': 'fas fa-paw',
+      'non_fumeur': 'fas fa-smoking-ban',
+      'restrictions_age': 'fas fa-child',
+      'autre': 'fas fa-file-contract'
+    };
+    return icons[category] || 'fas fa-file-contract';
+  }
+
+  getPolitiqueCategoryName(category: string): string {
+    const categories: { [key: string]: string } = {
+      'annulation': 'Politique d\'annulation',
+      'checkin_checkout': 'Check-in / Check-out',
+      'paiement': 'Politique de paiement',
+      'comportement_invites': 'Comportement des invités',
+      'politique_animaux': 'Politique des animaux',
+      'non_fumeur': 'Politique de non-fumeur',
+      'restrictions_age': 'Restrictions d\'âge',
+      'autre': 'Autre'
+    };
+    return categories[category] || category;
+  }
+
+  getPrioriteName(priorite: string): string {
+    const priorites: { [key: string]: string } = {
+      'CRITIQUE': 'Critique',
+      'HAUTE': 'Élevée',
+      'MOYENNE': 'Moyenne',
+      'FAIBLE': 'Faible'
+    };
+    return priorites[priorite] || priorite;
+  }
+
+  getApplicableToName(applicableA: string): string {
+    const applicable: { [key: string]: string } = {
+      'tous_clients': 'Tous les clients',
+      'clients_nationaux': 'Clients nationaux',
+      'clients_internationaux': 'Clients internationaux',
+      'reservations_groupe': 'Réservations de groupe',
+      'reservations_entreprise': 'Réservations d\'entreprise'
+    };
+    return applicable[applicableA] || applicableA;
+  }
+
   // Nouvelles méthodes pour la gestion des cartes
   viewChambreDetails(chambre: any): void {
     console.log('Voir détails de la chambre :', chambre);
-    // TODO: Implémenter la logique pour afficher les détails de la chambre
+    this.selectedChambre = chambre;
+    this.modalCurrentImageIndex = 0; // Réinitialiser l'index du modal
+    this.isChambreModalOpen = true;
+  }
+
+  closeChambreModal(): void {
+    this.isChambreModalOpen = false;
+    this.selectedChambre = null;
+  }
+
+  // Méthodes pour le modal de politique
+  viewPolitiqueDetails(politique: PolitiqueHotelResponse): void {
+    console.log('Voir détails de la politique :', politique);
+    this.selectedPolitique = politique;
+    this.isPolitiqueModalOpen = true;
+  }
+
+  closePolitiqueModal(): void {
+    this.isPolitiqueModalOpen = false;
+    this.selectedPolitique = null;
+  }
+
+  formatPolitiqueContent(content: string | undefined): string {
+    if (!content) return '';
+    return content.replace(/\n/g, '<br>');
+  }
+
+  // Méthodes pour le modal d'équipement
+  viewEquipementDetails(equipement: EquipementHotelResponse): void {
+    console.log('Voir détails de l\'équipement :', equipement);
+    this.selectedEquipement = equipement;
+    this.isEquipementModalOpen = true;
+  }
+
+  closeEquipementModal(): void {
+    this.isEquipementModalOpen = false;
+    this.selectedEquipement = null;
+  }
+
+  // Méthodes pour le modal de service
+  viewServiceDetails(service: HotelServiceResponse): void {
+    console.log('Voir détails du service :', service);
+    this.selectedService = service;
+    this.isServiceModalOpen = true;
+  }
+
+  closeServiceModal(): void {
+    this.isServiceModalOpen = false;
+    this.selectedService = null;
   }
 
   editChambre(chambre: any): void {
@@ -1294,4 +1636,53 @@ export class DetailHotel implements OnInit {
     });
     this.isAddingChambre = true;
   }
+
+  // Méthodes pour gérer la navigation du carousel des chambres
+  getCurrentImageIndex(chambreId: string): number {
+    return this.chambreCurrentImages[chambreId] || 0;
+  }
+
+  setCurrentImageIndex(chambreId: string, index: number): void {
+    this.chambreCurrentImages[chambreId] = index;
+  }
+
+  previousImage(chambreId: string, totalImages: number): void {
+    const currentIndex = this.getCurrentImageIndex(chambreId);
+    const newIndex = currentIndex > 0 ? currentIndex - 1 : totalImages - 1;
+    this.setCurrentImageIndex(chambreId, newIndex);
+  }
+
+  nextImage(chambreId: string, totalImages: number): void {
+    const currentIndex = this.getCurrentImageIndex(chambreId);
+    const newIndex = currentIndex < totalImages - 1 ? currentIndex + 1 : 0;
+    this.setCurrentImageIndex(chambreId, newIndex);
+  }
+
+  goToImage(chambreId: string, index: number): void {
+    this.setCurrentImageIndex(chambreId, index);
+  }
+
+  // Méthodes spécifiques pour le carrousel du modal
+  getModalCurrentImageIndex(): number {
+    return this.modalCurrentImageIndex;
+  }
+
+  setModalCurrentImageIndex(index: number): void {
+    this.modalCurrentImageIndex = index;
+  }
+
+  previousModalImage(totalImages: number): void {
+    const newIndex = this.modalCurrentImageIndex > 0 ? this.modalCurrentImageIndex - 1 : totalImages - 1;
+    this.setModalCurrentImageIndex(newIndex);
+  }
+
+  nextModalImage(totalImages: number): void {
+    const newIndex = this.modalCurrentImageIndex < totalImages - 1 ? this.modalCurrentImageIndex + 1 : 0;
+    this.setModalCurrentImageIndex(newIndex);
+  }
+
+  goToModalImage(index: number): void {
+    this.setModalCurrentImageIndex(index);
+  }
+
 }

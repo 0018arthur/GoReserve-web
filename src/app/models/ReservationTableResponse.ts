@@ -1,12 +1,14 @@
-import { TableRestaurantResponse } from './TableRestaurantResponse';
 
 export interface ReservationTableResponse {
   trackingId: string;
-  date: string;
-  heure: string; 
-  statut: string;
+  dateReservation: string;
+  heureReservation: string;
+  nombrePersonnes: number;
   nomClient: string;
-  prenomClient: string;
-  tablesRestaurant: TableRestaurantResponse[]; 
-  nombreDePersonnes: number;
+  email: string;
+  telephone: string;
+  statut: string;
+  etablissementTrackingId: string;
+  etablissementNom: string;
+  utilisateurTrackingId: string;
 }

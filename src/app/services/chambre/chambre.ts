@@ -34,4 +34,8 @@ export class ChambreService {
   deleteChambre(trackingId: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrlChambre}${trackingId}`);
   }
+
+  uploadImageChambre(etablissementTrackingId: string, formData: FormData): Observable<string[]> {
+    return this.http.post<string[]>(`${this.apiUrl}UploadImageChambre/upload-multiple/${etablissementTrackingId}`, formData);
+  }
 }

@@ -1,6 +1,11 @@
 export interface MenuRequest {
   nom: string;
-  description: string;
+  categorie: string;
   prix: number;
+  tempsPreparation: string;
+  description: string;
+  etat: string;
+  statut: string;
+  special: boolean;
   etablissementTrackingId: string;
 }

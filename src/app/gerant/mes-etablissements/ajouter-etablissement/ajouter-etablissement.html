@@ -69,6 +69,24 @@
                     </div>
                 </div>
 
+                <!-- Réservation de table (uniquement pour les restaurants) -->
+                <div class="row g-2" *ngIf="oEtablissementRequest.type === 'RESTAURANT'">
+                    <div class="mb-3 col-md-12">
+                        <div class="form-check form-switch d-flex align-items-center">
+                            <input class="form-check-input me-3" 
+                                   type="checkbox" 
+                                   id="reservationTable" 
+                                   name="reservationTable"
+                                   [(ngModel)]="oEtablissementRequest.reservationTable"
+                                   style="width: 48px; height: 24px; cursor: pointer;">
+                            <label class="form-check-label" for="reservationTable" style="cursor: pointer;">
+                                <strong>Activer la réservation de table</strong>
+                                <small class="d-block text-muted">Permettre aux clients de réserver des tables dans votre restaurant</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Localisation -->
                 <div class="row g-2">
                     <div class="mb-3 col-md-12">

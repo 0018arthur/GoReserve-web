@@ -17,6 +17,7 @@ import { Messageries } from './messageries/messageries';
 import { AjouterEtablissement } from './mes-etablissements/ajouter-etablissement/ajouter-etablissement';
 import { DetailHotel } from './mes-etablissements/detail-hotel/detail-hotel';
 import { DetailRestaurant } from './mes-etablissements/detail-restaurant/detail-restaurant';
+import { CommandesGerant } from './commandes/commandes';
 
 
 @NgModule({
@@ -27,6 +28,7 @@ import { DetailRestaurant } from './mes-etablissements/detail-restaurant/detail-
     Footer,
     MesEtablissements,
     Reservations,
+    CommandesGerant,
     Parametres,
     Avis,
     Finances,
