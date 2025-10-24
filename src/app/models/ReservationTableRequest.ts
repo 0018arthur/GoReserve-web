@@ -1,8 +1,11 @@
 export interface ReservationTableRequest {
-  date: string;
-  heure: string;
-  nombreDePersonnes: number;
-  statut: string;
-  clientTrackingId: string;
-  tableTrackingIds: string[];
+  dateReservation: Date;
+  heureReservation: string;
+  nombrePersonnes: number;
+  nomClient: string;
+  email: string;
+  telephone: string;
+  statut?: string;
+  etablissementTrackingId: string;
+  utilisateurTrackingId: string;
 }

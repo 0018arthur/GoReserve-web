@@ -133,6 +133,74 @@
     }
 }
 
+/* Styles pour le carousel des menus */
+.carousel-custom {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.carousel-custom .carousel-control-prev,
+.carousel-custom .carousel-control-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+.carousel-custom:hover .carousel-control-prev,
+.carousel-custom:hover .carousel-control-next {
+    opacity: 1;
+}
+
+.carousel-custom .carousel-control-prev {
+    left: 10px;
+}
+
+.carousel-custom .carousel-control-next {
+    right: 10px;
+}
+
+.carousel-custom .carousel-control-prev-icon,
+.carousel-custom .carousel-control-next-icon {
+    width: 20px;
+    height: 20px;
+    background-size: 20px 20px;
+}
+
+.carousel-custom .carousel-indicators {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    z-index: 10;
+}
+
+.carousel-custom .carousel-indicators button {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.5);
+    transition: background 0.3s ease;
+}
+
+.carousel-custom .carousel-indicators button.active {
+    background: rgba(255, 255, 255, 1);
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
     .image-preview-container {
@@ -143,4 +211,37 @@
     .preview-image {
         height: 120px;
     }
+}
+
+/* Styles pour le modal des détails de menu */
+.description-text {
+    word-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.4;
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* Styles pour l'alignement des informations dans le modal */
+.modal-body .d-flex.align-items-center {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 4px;
+}
+
+.modal-body .fas {
+    width: 16px;
+    text-align: center;
+}
+
+.modal-body .fw-bold {
+    font-size: 1.1em;
+    margin-top: 4px;
+}
+
+.modal-body .col-md-4 {
+    margin-bottom: 15px;
+}
+
+.modal-body .col-md-4:last-child {
+    margin-bottom: 0;
 }

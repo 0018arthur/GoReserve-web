@@ -1,0 +1,792 @@
+<section class="pt-3">
+	<div class="container">
+		<div class="row g-2 g-lg-4">
+
+			<!-- Sidebar START -->
+			<div class="col-lg-4 col-xl-3">
+				<!-- Responsive offcanvas body START -->
+				<div class="offcanvas-lg offcanvas-end" tabindex="-1" id="offcanvasSidebar" >
+					<!-- Offcanvas header -->
+					<div class="offcanvas-header justify-content-end pb-2">
+						<button  type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#offcanvasSidebar" aria-label="Close"></button>
+					</div>
+
+					<!-- Offcanvas body -->
+					<div class="offcanvas-body p-3 p-lg-0">
+						<div class="card bg-light w-100">
+
+							<!-- Edit profile button -->
+							<div class="position-absolute top-0 end-0 p-3">
+								<a href="#" class="text-primary-hover" data-bs-toggle="tooltip" data-bs-title="Edit profile">
+									<i class="bi bi-pencil-square"></i>
+								</a>
+							</div>
+
+							<!-- Card body START -->
+							<div class="card-body p-3">
+								<!-- Avatar and content -->
+								<div class="text-center mb-3">
+									<!-- Avatar -->
+                                    <div class="avatar avatar-xl flex-shrink-0 mb-3">
+                                        <div class="avatar-img rounded-circle bg-primary bg-opacity-10"><span class="text-primary position-absolute top-50 start-50 translate-middle fw-bold">{{ currentUser?.nom?.[0] | uppercase }}{{ currentUser?.prenom?.[0] | uppercase }}</span></div>
+                                    </div>
+									<h6 class="mb-0">{{ currentUser?.prenom }} {{ currentUser?.nom }}</h6>
+									<a href="#" class="text-reset text-primary-hover small">{{ currentUser?.email }}</a>
+									<hr>
+								</div>
+
+								<!-- Sidebar menu item START -->
+								<ul class="nav nav-pills-primary-soft flex-column">
+									<li class="nav-item">
+										<a class="nav-link" href="account-profile.html"><i class="bi bi-person fa-fw me-2"></i>Mon Profile</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link active" href="account-bookings.html"><i class="bi bi-ticket-perforated fa-fw me-2"></i>Mes réservations</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" href="account-payment-details.html"><i class="bi bi-wallet fa-fw me-2"></i>Détails de paiement</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" href="account-wishlist.html"><i class="bi bi-heart fa-fw me-2"></i>Liste de souhaits</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" href="account-settings.html"><i class="bi bi-gear fa-fw me-2"></i>Paramètres</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" href="account-delete.html"><i class="bi bi-trash fa-fw me-2"></i>Supprimer le profile</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link text-danger bg-danger-soft-hover" href="#"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Sign Out</a>
+									</li>
+								</ul>
+								<!-- Sidebar menu item END -->
+							</div>
+							<!-- Card body END -->
+						</div>
+					</div>
+				</div>	
+				<!-- Responsive offcanvas body END -->	
+			</div>
+			<!-- Sidebar END -->
+
+			<!-- Main content START -->
+			<div class="col-lg-8 col-xl-9 ps-xl-5">
+
+				<!-- Offcanvas menu button -->
+				<div class="d-grid mb-0 d-lg-none w-100">
+					<button class="btn btn-primary mb-4" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar" aria-controls="offcanvasSidebar">
+						<i class="fas fa-sliders-h"></i> Menu
+					</button>
+				</div>
+
+				<div class="card border bg-transparent">
+					<!-- Card header -->
+					<div class="card-header bg-transparent border-bottom">
+						<h4 class="card-header-title">Mes Réservations</h4>
+					</div>
+
+					<!-- Card body START -->
+					<div class="card-body p-0">
+
+						<!-- Tabs -->
+						<ul class="nav nav-tabs nav-bottom-line nav-responsive nav-justified">
+							<li class="nav-item"> 
+								<a class="nav-link mb-0 active" data-bs-toggle="tab" href="#tab-hotel"><i class="fa-solid fa-hotel fa-fw me-1"></i>Réservations Hôtel</a> 
+							</li>
+							<li class="nav-item">
+								<a class="nav-link mb-0" data-bs-toggle="tab" href="#tab-restaurant"><i class="fa-solid fa-utensils fa-fw me-1"></i>Réservations Restaurant</a> 
+							</li>
+						</ul>
+
+						<!-- Tabs content START -->
+						<div class="tab-content p-2 p-sm-4" id="nav-tabContent">
+
+							<!-- Hotel Reservations Tab START -->
+							<div class="tab-pane fade show active" id="tab-hotel">
+								<!-- Hotel sub-tabs -->
+								<ul class="nav nav-pills nav-pills-primary-soft mb-4">
+									<li class="nav-item"> 
+										<a class="nav-link active" data-bs-toggle="tab" href="#hotel-active"><i class="bi bi-patch-check fa-fw me-1"></i>Réservations Actives</a> 
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-bs-toggle="tab" href="#hotel-cancelled"><i class="bi bi-x-octagon fa-fw me-1"></i>Réservations Annulées</a> 
+									</li>
+								</ul>
+
+								<!-- Hotel sub-tab content -->
+								<div class="tab-content">
+									<!-- Active hotel reservations -->
+									<div class="tab-pane fade show active" id="hotel-active">
+										<!-- Loading state -->
+										<div *ngIf="isLoadingHotelReservations" class="text-center py-4">
+											<div class="spinner-border text-primary" role="status">
+												<span class="visually-hidden">Chargement...</span>
+											</div>
+											<p class="mt-2">Chargement des réservations...</p>
+										</div>
+
+										<!-- Error state -->
+										<div *ngIf="error && !isLoadingHotelReservations" class="alert alert-danger">
+											<i class="fas fa-exclamation-triangle me-2"></i>
+											{{ error }}
+										</div>
+
+										<!-- Active reservations content -->
+										<div *ngIf="!isLoadingHotelReservations && !error">
+											<h6>Réservations d'hôtel actives ({{ activeHotelReservations.length }})</h6>
+											
+											<!-- No reservations message -->
+											<div *ngIf="activeHotelReservations.length === 0" class="text-center py-4">
+												<i class="fas fa-hotel fa-3x text-muted mb-3"></i>
+												<p class="text-muted">Aucune réservation d'hôtel active</p>
+											</div>
+
+											<!-- Hotel reservation cards -->
+											<div *ngFor="let reservation of activeHotelReservations; trackBy: trackByReservationId" 
+												 class="card border mb-4">
+												<div class="card-header border-bottom d-md-flex justify-content-md-between align-items-center">
+													<div class="d-flex align-items-center">
+														<div class="icon-lg bg-light rounded-circle flex-shrink-0">
+															<i class="fa-solid fa-hotel"></i>
+														</div>	
+														<div class="ms-2">
+															<h6 class="card-title mb-0">Réservation #{{ reservation.trackingId }}</h6>
+															<ul class="nav nav-divider small">
+																<li class="nav-item">Chambre : {{ reservation.typeChambre }}</li>
+																<li class="nav-item">
+																	<span [class]="getReservationStatusClass(reservation.statut)">
+																		{{ getReservationStatusText(reservation.statut) }}
+																	</span>
+																</li>
+															</ul>
+														</div>
+													</div>
+													<div class="mt-2 mt-md-0 d-flex gap-2 align-items-center">
+														<button class="btn btn-primary-soft mb-0" 
+																(click)="modifyHotelReservation(reservation)">
+															Modifier
+														</button>
+														<button class="btn btn-outline-danger mb-0" 
+																(click)="cancelHotelReservation(reservation)">
+															Annuler
+														</button>
+														<button class="btn btn-outline-secondary mb-0" 
+																(click)="viewHotelReservation(reservation)"
+																title="Voir les détails">
+															<i class="fas fa-eye"></i>
+														</button>
+													</div>
+												</div>
+												<div class="card-body">
+													<div class="row g-3">
+														<div class="col-sm-6 col-md-4">
+															<span>Date d'arrivée</span>
+															<h6 class="mb-0">{{ formatDateSimple(reservation.dateArrivee) }} {{ reservation.heureArrivee }}</h6>
+														</div>
+														<div class="col-sm-6 col-md-4">
+															<span>Date de départ</span>
+															<h6 class="mb-0">{{ formatDateSimple(reservation.dateDepart) }} {{ reservation.heureDepart }}</h6>
+														</div>
+														<div class="col-md-4">
+															<span>Réservé par</span>
+															<h6 class="mb-0">{{ reservation.nomComplet }}</h6>
+														</div>
+													</div>
+													<div class="row g-3 mt-2">
+														<div class="col-sm-6 col-md-4">
+															<span>Nombre d'adultes</span>
+															<h6 class="mb-0">{{ reservation.nombreAdultes }}</h6>
+														</div>
+														<div class="col-sm-6 col-md-4">
+															<span>Nombre d'enfants</span>
+															<h6 class="mb-0">{{ reservation.nombreEnfants }}</h6>
+														</div>
+														<div class="col-md-4">
+															<span>Total</span>
+															<h6 class="mb-0">{{ reservation.total }} FCFA</h6>
+														</div>
+													</div>
+													<div *ngIf="reservation.commentaires" class="row g-3 mt-2">
+														<div class="col-12">
+															<span>Commentaires</span>
+															<p class="mb-0 text-muted">{{ reservation.commentaires }}</p>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Cancelled hotel reservations -->
+									<div class="tab-pane fade" id="hotel-cancelled">
+										<!-- Loading state -->
+										<div *ngIf="isLoadingHotelReservations" class="text-center py-4">
+											<div class="spinner-border text-primary" role="status">
+												<span class="visually-hidden">Chargement...</span>
+											</div>
+											<p class="mt-2">Chargement des réservations...</p>
+										</div>
+
+										<!-- Error state -->
+										<div *ngIf="error && !isLoadingHotelReservations" class="alert alert-danger">
+											<i class="fas fa-exclamation-triangle me-2"></i>
+											{{ error }}
+										</div>
+
+										<!-- Cancelled reservations content -->
+										<div *ngIf="!isLoadingHotelReservations && !error">
+											<h6>Réservations d'hôtel annulées ({{ cancelledHotelReservations.length }})</h6>
+											
+											<!-- No cancelled reservations message -->
+											<div *ngIf="cancelledHotelReservations.length === 0" class="text-center py-4">
+												<i class="fas fa-hotel fa-3x text-muted mb-3"></i>
+												<p class="text-muted">Aucune réservation d'hôtel annulée</p>
+											</div>
+
+											<!-- Cancelled hotel reservation cards -->
+											<div *ngFor="let reservation of cancelledHotelReservations; trackBy: trackByReservationId" 
+												 class="card border">
+												<div class="card-header border-bottom d-md-flex justify-content-md-between align-items-center">
+													<div class="d-flex align-items-center">
+														<div class="icon-lg bg-light rounded-circle flex-shrink-0">
+															<i class="fa-solid fa-hotel"></i>
+														</div>
+														<div class="ms-2">
+															<h6 class="card-title mb-0">Réservation #{{ reservation.trackingId }}</h6>
+															<ul class="nav nav-divider small">
+																<li class="nav-item">ID Réservation: {{ reservation.trackingId }}</li>
+																<li class="nav-item">Chambre ID: {{ reservation.chambreId }}</li>
+																<li class="nav-item">
+																	<span [class]="getReservationStatusClass(reservation.statut)">
+																		{{ getReservationStatusText(reservation.statut) }}
+																	</span>
+																</li>
+															</ul>
+														</div>
+													</div>
+													<div class="mt-2 mt-md-0">
+														<button class="btn btn-outline-secondary mb-0 me-2" 
+																(click)="modifyHotelReservation(reservation)">
+															Détails
+														</button>
+														<p class="text-danger text-md-end mb-0">Réservation annulée</p>
+													</div>
+												</div>
+												<div class="card-body">
+													<div class="row g-3">
+														<div class="col-sm-6 col-md-4">
+															<span>Date d'arrivée prévue</span>
+															<h6 class="mb-0">{{ formatDateSimple(reservation.dateArrivee) }}</h6>
+														</div>
+														<div class="col-sm-6 col-md-4">
+															<span>Date de départ prévue</span>
+															<h6 class="mb-0">{{ formatDateSimple(reservation.dateDepart) }}</h6>
+														</div>
+														<div class="col-md-4">
+															<span>Réservé par</span>
+															<h6 class="mb-0">{{ reservation.nomComplet }}</h6>
+														</div>
+													</div>
+													<div class="row g-3 mt-2">
+														<div class="col-sm-6 col-md-4">
+															<span>Nombre d'adultes</span>
+															<h6 class="mb-0">{{ reservation.nombreAdultes }}</h6>
+														</div>
+														<div class="col-sm-6 col-md-4">
+															<span>Nombre d'enfants</span>
+															<h6 class="mb-0">{{ reservation.nombreEnfants }}</h6>
+														</div>
+														<div class="col-md-4">
+															<span>Total</span>
+															<h6 class="mb-0">{{ reservation.total | currency:'EUR':'symbol':'1.2-2':'fr' }}</h6>
+														</div>
+													</div>
+													<div *ngIf="reservation.commentaires" class="row g-3 mt-2">
+														<div class="col-12">
+															<span>Commentaires</span>
+															<p class="mb-0 text-muted">{{ reservation.commentaires }}</p>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- Hotel Reservations Tab END -->
+
+							<!-- Restaurant Reservations Tab START -->
+							<div class="tab-pane fade" id="tab-restaurant">
+								<!-- Loading State -->
+								<div *ngIf="isLoadingRestaurantReservations" class="text-center py-5">
+									<div class="spinner-border text-primary" role="status">
+										<span class="visually-hidden">Chargement...</span>
+									</div>
+									<p class="mt-3">Chargement des réservations de table...</p>
+								</div>
+
+								<!-- Restaurant sub-tabs -->
+								<ul class="nav nav-pills nav-pills-primary-soft mb-4" *ngIf="!isLoadingRestaurantReservations">
+									<li class="nav-item"> 
+										<a class="nav-link active" data-bs-toggle="tab" href="#restaurant-active"><i class="bi bi-list-check fa-fw me-1"></i>Toutes mes réservations ({{ activeRestaurantReservations.length }})</a> 
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-bs-toggle="tab" href="#restaurant-cancelled"><i class="bi bi-x-octagon fa-fw me-1"></i>Réservations Annulées ({{ cancelledRestaurantReservations.length }})</a> 
+									</li>
+								</ul>
+
+								<!-- Restaurant sub-tab content -->
+								<div class="tab-content" *ngIf="!isLoadingRestaurantReservations">
+									<!-- All restaurant reservations -->
+									<div class="tab-pane fade show active" id="restaurant-active">
+										<!-- Empty state -->
+										<div *ngIf="activeRestaurantReservations.length === 0" class="text-center py-5">
+											<i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+											<h5>Aucune réservation</h5>
+											<p class="text-muted">Vous n'avez pas encore de réservation de table.</p>
+										</div>
+
+										<!-- Restaurant reservations list -->
+										<div *ngFor="let reservation of activeRestaurantReservations" class="card border mb-4">
+											<div class="card-header border-bottom d-md-flex justify-content-md-between align-items-center">
+												<div class="d-flex align-items-center">
+													<div class="icon-lg bg-light rounded-circle flex-shrink-0"><i class="fa-solid fa-utensils"></i></div>	
+													<div class="ms-2">
+														<h6 class="card-title mb-0">{{ reservation.etablissementNom }}</h6>
+														<ul class="nav nav-divider small">
+															<li class="nav-item">ID: {{ reservation.trackingId.substring(0, 8) }}</li>
+															<li class="nav-item">Table pour {{ reservation.nombrePersonnes }} personne(s)</li>
+														</ul>
+													</div>
+												</div>
+												<div class="mt-2 mt-md-0">
+													<span class="badge" 
+														  [ngClass]="{
+															'bg-warning': reservation.statut === 'EN_ATTENTE',
+															'bg-success': reservation.statut === 'CONFIRMEE',
+															'bg-primary': reservation.statut === 'VALIDEE',
+															'bg-danger': reservation.statut === 'ANNULEE',
+															'bg-info': reservation.statut === 'EN_COURS',
+															'bg-secondary': reservation.statut !== 'EN_ATTENTE' && reservation.statut !== 'CONFIRMEE' && reservation.statut !== 'VALIDEE' && reservation.statut !== 'ANNULEE' && reservation.statut !== 'EN_COURS'
+														  }">
+														{{ reservation.statut }}
+													</span>
+												</div>
+											</div>
+											<div class="card-body">
+												<div class="row g-3">
+													<div class="col-sm-6 col-md-4">
+														<span>Date et heure</span>
+														<h6 class="mb-0">{{ formatDateSimple(reservation.dateReservation) }} {{ reservation.heureReservation }}</h6>
+													</div>
+													<div class="col-sm-6 col-md-4">
+														<span>Nombre de personnes</span>
+														<h6 class="mb-0">{{ reservation.nombrePersonnes }}</h6>
+													</div>
+													<div class="col-md-4">
+														<span>Réservé par</span>
+														<h6 class="mb-0">{{ reservation.nomClient }}</h6>
+													</div>
+												</div>
+												
+												<!-- Factures section -->
+												<div *ngIf="getFacturesForReservation(reservation.trackingId).length > 0" class="mt-4">
+													<hr>
+													<h6 class="mb-3"><i class="fas fa-file-invoice-dollar me-2"></i>Factures</h6>
+													
+													<div *ngFor="let facture of getFacturesForReservation(reservation.trackingId)" class="card bg-light mb-2">
+														<div class="card-body">
+															<div class="row align-items-center">
+																<div class="col-md-8">
+																	<div class="row g-2">
+																		<div class="col-6">
+																			<small class="text-muted">Montant</small>
+																			<p class="mb-0 fw-bold">{{ facture.montantTotal }} FCFA</p>
+																		</div>
+																		<div class="col-6">
+																			<small class="text-muted">Date d'émission</small>
+																			<p class="mb-0">{{ formatDateSimple(facture.dateEmission) }}</p>
+																		</div>
+																		<div class="col-6">
+																			<small class="text-muted">Mode de paiement</small>
+																			<p class="mb-0">{{ facture.modePaiement }}</p>
+																		</div>
+																		<div class="col-6">
+																			<small class="text-muted">Statut</small>
+																			<span *ngIf="facture.estPaye" class="badge bg-success">Payé</span>
+																			<span *ngIf="!facture.estPaye" class="badge bg-warning">En attente</span>
+																		</div>
+																	</div>
+																</div>
+																<div class="col-md-4 text-md-end mt-3 mt-md-0">
+																	<button *ngIf="!facture.estPaye" (click)="payerFacture(facture)" class="btn btn-success btn-sm">
+																		<i class="fas fa-credit-card me-2"></i>Payer maintenant
+																	</button>
+																	<span *ngIf="facture.estPaye" class="text-success">
+																		<i class="fas fa-check-circle me-1"></i>Facture payée
+																	</span>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Cancelled restaurant reservations -->
+									<div class="tab-pane fade" id="restaurant-cancelled">
+										<!-- Empty state -->
+										<div *ngIf="cancelledRestaurantReservations.length === 0" class="text-center py-5">
+											<i class="fas fa-ban fa-3x text-muted mb-3"></i>
+											<h5>Aucune réservation annulée</h5>
+											<p class="text-muted">Vous n'avez pas de réservation annulée.</p>
+										</div>
+										
+										<!-- Cancelled reservations list -->
+										<div *ngFor="let reservation of cancelledRestaurantReservations" class="card border mb-4">
+											<div class="card-header border-bottom d-md-flex justify-content-md-between align-items-center">
+												<div class="d-flex align-items-center">
+													<div class="icon-lg bg-light rounded-circle flex-shrink-0"><i class="fa-solid fa-utensils"></i></div>
+													<div class="ms-2">
+														<h6 class="card-title mb-0">{{ reservation.etablissementNom }}</h6>
+														<ul class="nav nav-divider small">
+															<li class="nav-item">ID: {{ reservation.trackingId.substring(0, 8) }}</li>
+															<li class="nav-item">Table pour {{ reservation.nombrePersonnes }} personne(s)</li>
+														</ul>
+													</div>
+												</div>
+												<div class="mt-2 mt-md-0">
+													<span class="badge bg-danger">Annulée</span>
+												</div>
+											</div>
+											<div class="card-body">
+												<div class="row g-3">
+													<div class="col-sm-6 col-md-4">
+														<span>Date prévue</span>
+														<h6 class="mb-0">{{ formatDateSimple(reservation.dateReservation) }} {{ reservation.heureReservation }}</h6>
+													</div>
+													<div class="col-sm-6 col-md-4">
+														<span>Nombre de personnes</span>
+														<h6 class="mb-0">{{ reservation.nombrePersonnes }}</h6>
+													</div>
+													<div class="col-md-4">
+														<span>Réservé par</span>
+														<h6 class="mb-0">{{ reservation.nomClient }}</h6>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- Restaurant Reservations Tab END -->
+						</div>
+
+					</div>
+					<!-- Card body END -->
+				</div>
+
+			</div>
+			<!-- Main content END -->
+		</div>
+	</div>
+</section>
+
+<!-- Modal Détails Réservation START -->
+<div class="modal fade show" tabindex="-1" [ngStyle]="{display: isReservationDetailModalOpen ? 'block' : 'none'}" *ngIf="isReservationDetailModalOpen" style="background-color: rgba(0, 0, 0, 0.5);">
+	<div class="modal-dialog modal-xl modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+					<i class="fas fa-hotel me-2"></i>
+					Détails de la réservation
+				</h5>
+				<button type="button" class="btn-close" aria-label="Close" (click)="closeReservationDetailModal()"></button>
+			</div>
+			<div class="modal-body" *ngIf="selectedReservationForDetail">
+				<div class="card shadow">
+					<!-- Card header -->
+					<div class="card-header p-4 border-bottom">
+						<!-- Title -->
+						<h3 class="mb-0"><i class="fa-solid fa-hotel me-2"></i>Informations de la réservation</h3>
+					</div>
+
+					<!-- Card body START -->
+					<div class="card-body p-4">
+						<!-- Card list START -->
+						<div class="card mb-4">
+							<div class="row align-items-center">
+								<!-- Carrousel d'images -->
+								<div class="col-sm-6 col-md-3">
+									<div class="carousel-custom" *ngIf="getChambreImages(selectedReservationForDetail).length > 1">
+										<!-- Image actuelle -->
+										<img [src]="getImageUrl(getChambreImages(selectedReservationForDetail)[getCurrentImageIndex()])" 
+											 class="card-img" 
+											 [alt]="'Chambre ' + (selectedReservationForDetail.numeroChambre || selectedReservationForDetail.chambreId) + ' - Image ' + (getCurrentImageIndex() + 1)"
+											 style="height: 200px; object-fit: cover;"
+											 (error)="onImageError($event)">
+										
+										<!-- Contrôles du carrousel -->
+										<button class="carousel-control-prev" 
+												type="button" 
+												(click)="previousImage(getChambreImages(selectedReservationForDetail).length)">
+											<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+											<span class="visually-hidden">Précédent</span>
+										</button>
+										<button class="carousel-control-next" 
+												type="button" 
+												(click)="nextImage(getChambreImages(selectedReservationForDetail).length)">
+											<span class="carousel-control-next-icon" aria-hidden="true"></span>
+											<span class="visually-hidden">Suivant</span>
+										</button>
+									</div>
+									
+									<!-- Image unique -->
+									<div *ngIf="getChambreImages(selectedReservationForDetail).length <= 1">
+										<img [src]="getChambreImageUrl(selectedReservationForDetail)" 
+											 class="card-img" 
+											 alt="Chambre {{ selectedReservationForDetail.numeroChambre || selectedReservationForDetail.chambreId }}"
+											 style="height: 200px; object-fit: cover;"
+											 (error)="onImageError($event)">
+									</div>
+								</div>
+
+
+
+								<!-- Card Body -->
+								<div class="col-sm-6 col-md-9">
+									<div class="card-body pt-3 pt-sm-0 p-0">
+										<div class="d-flex justify-content-between align-items-start">
+											<div>
+												<!-- Title -->
+												<h5 class="card-title"><i class="bi bi-person me-2"></i>{{ selectedReservationForDetail.nomComplet }}</h5>
+												<!-- Status badge -->
+												<span [class]="'badge ' + getReservationStatusBadgeClass(selectedReservationForDetail.statut)">
+													{{ getReservationStatusText(selectedReservationForDetail.statut) }}
+												</span>
+											</div>
+											<!-- Prix de réservation -->
+											<div class="text-end">
+												<div class="h3 text-primary fw-bold mb-0">
+													{{ selectedReservationForDetail.total }} FCFA
+												</div>
+												<small class="">Total de la réservation</small>
+											</div>
+										</div>
+										
+										<!-- Informations de la réservation -->
+										<div class="mt-3 pt-3 border-top">
+											<div class="row g-3">
+												<div class="col-md-4">
+													<div class="d-flex align-items-center mb-2">
+														<i class="fas fa-bed text-primary me-2"></i>
+														<small class="fw-bold">Chambre</small>
+													</div>
+													<div class="fw-bold">N° {{selectedReservationForDetail.numeroChambre}} - {{ selectedReservationForDetail.typeChambre }}</div>
+												</div>
+												<div class="col-md-4">
+													<div class="d-flex align-items-center mb-2">
+														<i class="fas fa-users text-success me-2"></i>
+														<small class="fw-bold">Invités</small>
+													</div>
+													<div class="fw-bold">{{ selectedReservationForDetail.nombreAdultes }}A - {{ selectedReservationForDetail.nombreEnfants }}E</div>
+												</div>
+												<div class="col-md-4">
+													<div class="d-flex align-items-center mb-2">
+														<i class="fas fa-moon text-info me-2"></i>
+														<small class="fw-bold">Durée</small>
+													</div>
+													<div class="fw-bold">{{ selectedReservationForDetail.nombreNuits }} nuit(s)</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- Card list END -->
+						
+						<!-- Information START -->
+						<div class="row g-4">
+							<!-- Item -->
+							<div class="col-lg-4">
+								<div class="bg-light py-3 px-4 rounded-3">
+									<h6 class="fw-light small mb-1">Arrivée</h6>
+									<h5 class="mb-1">{{ formatDateSimple(selectedReservationForDetail.dateArrivee) }}</h5>
+									<small><i class="bi bi-alarm me-1"></i>{{ selectedReservationForDetail.heureArrivee || 'Non spécifiée' }}</small>
+								</div>
+							</div>
+
+							<!-- Item -->
+							<div class="col-lg-4">
+								<div class="bg-light py-3 px-4 rounded-3">
+									<h6 class="fw-light small mb-1">Départ</h6>
+									<h5 class="mb-1">{{ formatDateSimple(selectedReservationForDetail.dateDepart) }}</h5>
+									<small><i class="bi bi-alarm me-1"></i>{{ selectedReservationForDetail.heureDepart || 'Non spécifiée' }}</small>
+								</div>
+							</div>
+
+							<!-- Item -->
+							<div class="col-lg-4">
+								<div class="bg-light py-3 px-4 rounded-3">
+									<h6 class="fw-light small mb-1">Contact</h6>
+									<h5 class="mb-1">{{ selectedReservationForDetail.email }}</h5>
+									<small><i class="bi bi-telephone me-1"></i>{{ selectedReservationForDetail.telephone }}</small>
+								</div>
+							</div>
+						</div>
+						<!-- Information END -->
+
+						<!-- Card START -->
+						<div class="card border mt-4">
+							<!-- Card header -->
+							<div class="card-header border-bottom d-md-flex justify-content-md-between">
+								<h5 class="card-title mb-0">Détails de la réservation</h5>
+								<span class="text-muted">ID: {{ selectedReservationForDetail.trackingId }}</span>
+							</div>
+
+							<!-- Card body -->
+							<div class="card-body">
+								<div class="row g-3">
+									<div class="col-md-6">
+										<label class="form-label fw-bold">Moyen de paiement</label>
+										<p class="mb-0">{{ selectedReservationForDetail.moyenPaiement }}</p>
+									</div>
+									<div class="col-md-6">
+										<label class="form-label fw-bold">Nombre de nuits</label>
+										<p class="mb-0">{{ selectedReservationForDetail.nombreNuits }}</p>
+									</div>
+									<div class="col-md-6">
+										<label class="form-label fw-bold">Montant payé en ligne</label>
+										<p class="mb-0">{{ selectedReservationForDetail.montantPayeEnLigne || 0 }} FCFA</p>
+									</div>
+									<div class="col-md-6">
+										<label class="form-label fw-bold">Montant à payer à l'arrivée</label>
+										<p class="mb-0">{{ selectedReservationForDetail.montantAPayerALArrivee || 0 }} FCFA</p>
+									</div>
+									<div class="col-12" *ngIf="selectedReservationForDetail.commentaires">
+										<label class="form-label fw-bold">Commentaires</label>
+										<p class="mb-0">{{ selectedReservationForDetail.commentaires }}</p>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- Card END -->
+
+						<!-- Services inclus -->
+						<div class="card border mt-4" *ngIf="selectedReservationForDetail.services && selectedReservationForDetail.services.length > 0">
+							<div class="card-header">
+								<h5 class="card-title mb-0">
+									<i class="fas fa-concierge-bell me-2"></i>
+									Services inclus
+								</h5>
+							</div>
+							<div class="card-body">
+								<div class="table-responsive">
+									<table class="table table-sm">
+										<thead>
+											<tr>
+												<th>Service</th>
+												<th>Prix unitaire</th>
+												<th>Nombre de jours</th>
+												<th>Total</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let service of selectedReservationForDetail.services">
+												<td>{{ service.nom }}</td>
+												<td>{{ service.prix === 0 ? 'GRATUIT' : service.prix + ' FCFA' }}</td>
+												<td>{{ service.nombreJours || 1 }}</td>
+												<td class="fw-bold">{{ service.total === 0 ? 'GRATUIT' : service.total + ' FCFA' }}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+
+						<!-- Résumé des prix -->
+						<div class="card bg-light mt-4">
+							<div class="card-body">
+								<h6 class="card-title">Résumé financier</h6>
+								
+								<div class="d-flex justify-content-between">
+									<span>Total de la réservation:</span>
+									<span class="fw-bold">{{ selectedReservationForDetail.total }} FCFA</span>
+								</div>
+								<div class="d-flex justify-content-between" *ngIf="selectedReservationForDetail.montantPayeEnLigne">
+									<span>Montant payé en ligne:</span>
+									<span class="fw-bold text-success">{{ selectedReservationForDetail.montantPayeEnLigne }} FCFA</span>
+								</div>
+								<div class="d-flex justify-content-between" *ngIf="selectedReservationForDetail.montantAPayerALArrivee">
+									<span>Montant à payer à l'arrivée:</span>
+									<span class="fw-bold text-warning">{{ selectedReservationForDetail.montantAPayerALArrivee }} FCFA</span>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- Card body END -->
+				</div>
+			</div>
+			<div class="modal-footer">
+				<!-- QR Code de la réservation -->
+				<div class="d-flex align-items-center me-auto" *ngIf="selectedReservationForDetail?.qrCode">
+					<div class="text-center">
+						<img [src]="'data:image/png;base64,' + selectedReservationForDetail?.qrCode" 
+							 alt="QR Code de réservation" 
+							 class="img-fluid cursor-pointer"
+							 style="max-width: 80px; max-height: 80px;"
+							 (click)="showQrCodeModal()"
+							 title="Cliquer pour agrandir">
+						<div class="small text-muted mt-1">QR Code</div>
+					</div>
+				</div>
+				
+				<!-- Boutons d'action -->
+				<div class="d-flex gap-2">
+					<button type="button" class="btn btn-secondary" (click)="closeReservationDetailModal()">
+						<i class="fas fa-times me-2"></i>Fermer
+					</button>
+					<button type="button" class="btn btn-primary" (click)="modifyHotelReservation(selectedReservationForDetail!)" *ngIf="selectedReservationForDetail?.statut !== 'ANNULEE'">
+						<i class="fas fa-edit me-2"></i>Modifier
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Modal Détails Réservation END -->
+
+<!-- Modal QR Code START -->
+<div class="modal fade" id="qrCodeModal" tabindex="-1" aria-labelledby="qrCodeModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content qr-code-modal">
+			<div class="modal-header bg-primary text-white">
+				<h5 class="modal-title text-white" id="qrCodeModalLabel" >
+					<i class="fas fa-qrcode me-2"></i>
+					QR Code de la réservation
+				</h5>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body text-center bg-light">
+				<div class="mb-3">
+					<img [src]="'data:image/png;base64,' + selectedReservationForDetail?.qrCode" 
+						 alt="QR Code de réservation" 
+						 class="img-fluid border border-3 border-white rounded shadow"
+						 style="max-width: 300px; max-height: 300px;">
+				</div>
+				<p class="text-muted mb-0">
+					<i class="fas fa-info-circle me-1"></i>
+					Scannez ce code pour vérifier la réservation
+				</p>
+			</div>
+			<div class="modal-footer bg-light">
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+					<i class="fas fa-times me-2"></i>Fermer
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Modal QR Code END -->

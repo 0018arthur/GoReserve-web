@@ -1,0 +1,50 @@
+/* Styles pour la page commander */
+
+.form-check.card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid #dee2e6;
+}
+
+.form-check.card:hover {
+  border-color: #0d6efd;
+  background-color: #f8f9fa;
+}
+
+.form-check-input:checked + .form-check-label .card,
+.form-check.card:has(.form-check-input:checked) {
+  border-color: #0d6efd;
+  background-color: #e7f1ff;
+}
+
+.alert-info {
+  background-color: #e7f3ff;
+  border-color: #b3d9ff;
+}
+
+.sticky-top {
+  z-index: 1020;
+}
+
+/* Animation pour le calcul des frais */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.spinner-border {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sticky-top {
+    position: relative !important;
+    top: 0 !important;
+  }
+}
+

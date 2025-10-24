@@ -11,6 +11,7 @@ import { Messageries } from './messageries/messageries';
 import { AjouterEtablissement } from './mes-etablissements/ajouter-etablissement/ajouter-etablissement';
 import { DetailHotel } from './mes-etablissements/detail-hotel/detail-hotel';
 import { DetailRestaurant } from './mes-etablissements/detail-restaurant/detail-restaurant';
+import { CommandesGerant } from './commandes/commandes';
 
 
 const routes: Routes = [{ path: '', component: Gerant ,
@@ -18,6 +19,7 @@ const routes: Routes = [{ path: '', component: Gerant ,
     {path: 'tableau-de-bord', component: TableauDeBord},
     {path: 'mes-etablissements', component: MesEtablissements},
     {path: 'reservations', component: Reservations},
+    {path: 'commandes', component: CommandesGerant},
     {path: 'messageries', component: Messageries},
     {path: 'finances', component: Finances},
     {path: 'avis', component: Avis},

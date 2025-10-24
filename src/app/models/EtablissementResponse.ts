@@ -10,4 +10,5 @@ export interface EtablissementResponse {
   gerantTrackingId: string;
   imagesEtablissement: string[];
   imagesLicenceExploitation: string[];
+  reservationTable: boolean;
 }

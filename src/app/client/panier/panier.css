@@ -1,0 +1,82 @@
+/* Styles pour la page panier */
+
+/* Carte des articles */
+.card-body .row {
+  transition: background-color 0.3s ease;
+}
+
+.card-body .row:hover {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+/* Boutons de quantité */
+.btn-outline-secondary {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #6c757d;
+  color: white;
+  border-color: #6c757d;
+}
+
+/* Image des produits */
+.img-fluid {
+  object-fit: cover;
+  max-height: 80px;
+  width: 100%;
+}
+
+/* Sticky sidebar */
+.sticky-top {
+  z-index: 1020;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-body .row {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sticky-top {
+    position: relative !important;
+    top: 0 !important;
+  }
+  
+  .img-fluid {
+    max-height: 60px;
+  }
+}
+
+/* Badge pour le nombre d'articles */
+.badge {
+  font-size: 0.85rem;
+  padding: 0.35em 0.65em;
+}
+
+/* Alerte info */
+.alert-info {
+  background-color: #e7f3ff;
+  border-color: #b3d9ff;
+  color: #004085;
+}
+

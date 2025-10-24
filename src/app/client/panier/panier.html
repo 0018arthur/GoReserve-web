@@ -1,0 +1,159 @@
+<!-- =======================
+Page panier START -->
+<section class="pt-4 pt-md-5">
+	<div class="container">
+		<div class="row">
+			<div class="col-12">
+				<!-- Titre de la page -->
+				<div class="d-sm-flex justify-content-between align-items-center mb-4">
+					<h1 class="mb-2 mb-sm-0"><i class="bi bi-cart3 me-2"></i>Mon Panier</h1>
+					<button class="btn btn-outline-danger btn-sm" (click)="viderPanier()" *ngIf="panierItems.length > 0">
+						<i class="bi bi-trash me-1"></i>Vider le panier
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Panier vide -->
+		<div class="row" *ngIf="panierItems.length === 0">
+			<div class="col-12">
+				<div class="card bg-light border-0 text-center p-5">
+					<div class="card-body">
+						<i class="bi bi-cart-x display-1 text-muted mb-4"></i>
+						<h3 class="mb-3">Votre panier est vide</h3>
+						<p class="text-muted mb-4">Découvrez nos restaurants et ajoutez des menus à votre panier.</p>
+						<button class="btn btn-primary" (click)="continuerAchats()">
+							<i class="bi bi-shop me-2"></i>Découvrir les restaurants
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Contenu du panier -->
+		<div class="row g-4" *ngIf="panierItems.length > 0">
+			<!-- Liste des articles -->
+			<div class="col-lg-8">
+				<div class="card shadow">
+					<div class="card-header bg-light border-bottom">
+						<h5 class="mb-0"><i class="bi bi-bag me-2"></i>Articles ({{ panierItems.length }})</h5>
+					</div>
+					<div class="card-body p-3">
+						<!-- Article du panier -->
+						<div class="row g-3 mb-3 border-bottom pb-3" *ngFor="let item of panierItems">
+							<!-- Image -->
+							<div class="col-3 col-md-2">
+								<img [src]="item.imageURL" [alt]="item.nom" 
+									 class="rounded img-fluid"
+									 onerror="this.src='/assets/images/placeholder-menu.jpg'">
+							</div>
+
+							<!-- Détails -->
+							<div class="col-9 col-md-10">
+								<div class="row">
+									<!-- Nom et prix -->
+									<div class="col-md-6">
+										<h6 class="mb-1">{{ item.nom }}</h6>
+										<p class="mb-2 small text-muted">
+											Prix unitaire : <span class="fw-bold text-dark">{{ item.prix }} FCFA</span>
+										</p>
+									</div>
+
+									<!-- Quantité et total -->
+									<div class="col-md-6">
+										<div class="d-flex flex-column flex-md-row justify-content-md-between align-items-start align-items-md-center">
+											<!-- Contrôle de quantité -->
+											<div class="d-flex align-items-center mb-2 mb-md-0">
+												<button class="btn btn-sm btn-outline-secondary" 
+														(click)="diminuerQuantite(item)"
+														title="Diminuer la quantité">
+													<i class="bi bi-dash"></i>
+												</button>
+												<span class="mx-3 fw-bold">{{ item.quantite }}</span>
+												<button class="btn btn-sm btn-outline-secondary" 
+														(click)="augmenterQuantite(item)"
+														title="Augmenter la quantité">
+													<i class="bi bi-plus"></i>
+												</button>
+											</div>
+
+											<!-- Prix total et supprimer -->
+											<div class="d-flex align-items-center gap-3">
+												<span class="fw-bold text-success">{{ (item.prix * item.quantite).toFixed(2) }} FCFA</span>
+											<button class="btn btn-sm btn-danger" 
+													(click)="supprimerArticle(item.trackingIdMenu)"
+													title="Supprimer">
+													<i class="bi bi-trash"></i>
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Footer avec bouton continuer les achats -->
+					<div class="card-footer bg-light">
+						<button class="btn btn-outline-primary" (click)="continuerAchats()">
+							<i class="bi bi-arrow-left me-2"></i>Continuer mes achats
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Résumé de la commande -->
+			<div class="col-lg-4">
+				<div class="card shadow sticky-top" style="top: 100px;">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0 text-white"><i class="bi bi-receipt me-2"></i>Résumé</h5>
+					</div>
+					<div class="card-body">
+						<!-- Détails des prix -->
+						<div class="mb-3">
+							<div class="d-flex justify-content-between mb-2">
+								<span>Total articles :</span>
+								<span class="fw-bold">{{ totalArticles.toFixed(2) }} FCFA</span>
+							</div>
+							<div class="d-flex justify-content-between mb-2">
+								<span>Frais de livraison :</span>
+								<span class="fw-bold text-info">
+									<i class="bi bi-calculator me-1"></i>À calculer
+								</span>
+							</div>
+							<div class="text-muted small mb-2">
+								<i class="bi bi-info-circle me-1"></i>
+								Les frais seront calculés selon la distance
+							</div>
+							<hr>
+							<div class="d-flex justify-content-between mb-0">
+								<h5 class="mb-0">Total estimé :</h5>
+								<h5 class="mb-0 text-success">{{ totalArticles.toFixed(2) }} FCFA <small class="text-muted">+ livraison</small></h5>
+							</div>
+						</div>
+
+						<!-- Informations supplémentaires -->
+						<div class="alert alert-info small mb-3" role="alert">
+							<i class="bi bi-info-circle me-1"></i>
+							<strong>Livraison estimée :</strong> 30-45 minutes
+						</div>
+
+						<!-- Bouton commander -->
+						<button class="btn btn-success w-100 mb-2" (click)="passerCommande()">
+							<i class="bi bi-check-circle me-2"></i>Passer la commande
+						</button>
+
+						<!-- Informations de paiement -->
+						<div class="text-center small text-muted">
+							<i class="bi bi-shield-check me-1"></i>
+							Paiement sécurisé
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- =======================
+Page panier END -->
+

@@ -5,4 +5,5 @@ export interface LivreurResponse {
     disponibilite: boolean;
     nomUtilisateur: string;
     prenomUtilisateur: string;
+    utilisateurTrackingId: string;
 }

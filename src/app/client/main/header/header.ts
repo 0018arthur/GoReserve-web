@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { Utilisateur } from '../../../models/Utilisateur';
 import { NotificationResponse as MyNotification } from '../../../models/NotificationResponse';
 import { NotificationService } from '../../../services/notification/notification';
+import { PanierService } from '../../../services/panier/panier.service';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth/auth';
 import { formatDistanceToNow } from 'date-fns';
@@ -24,11 +25,13 @@ export class Header implements OnInit, OnDestroy {
 	notifications: MyNotification[] = [];
 	unreadCount = 0;
 	selectedNotification?: MyNotification;
+	panierCount = 0;
 
 	constructor(@Inject(DOCUMENT) private document: Document,
 		private serviceAuth: AuthService,
 		private router: Router,
 		private notifService: NotificationService,
+		private panierService: PanierService
 	) {}
 
 	ngOnInit(): void {
@@ -36,11 +39,18 @@ export class Header implements OnInit, OnDestroy {
 		if (user) {
 			this.oUtilisateur = user;
 			this.notifService.init(user.trackingId);
+			// Initialiser le panier avec l'email de l'utilisateur
+			this.panierService.setUserId(user.email);
 		}
 		});
 	
 		this.notifService.notifications$.subscribe(n => this.notifications = n);
 		this.notifService.unreadCount$.subscribe(c => this.unreadCount = c);
+		
+		// Abonnement au service panier pour mettre à jour le compteur
+		this.panierService.getPanierItems().subscribe(items => {
+			this.panierCount = items.reduce((sum, item) => sum + item.quantite, 0);
+		});
 
 		const saved = localStorage.getItem('theme-preference') as 'light' | 'dark' | 'auto' | null;
 		this.currentTheme = saved ?? 'auto';
@@ -135,5 +145,10 @@ export class Header implements OnInit, OnDestroy {
 	  
 		selectNotification(n: MyNotification) {
 		  this.selectedNotification = n;
+		}
+
+		openPanier() {
+			// Navigation vers la page panier
+			this.router.navigate(['/goreserve/panier']);
 		}
 }

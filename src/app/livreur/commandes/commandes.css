@@ -1,0 +1,158 @@
+/* Styles pour les missions de livraison */
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.badge {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Cartes statistiques */
+.bg-warning .card-title,
+.bg-info .card-title,
+.bg-primary .card-title,
+.bg-success .card-title {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+/* Boutons de filtres */
+.btn-outline-warning:hover {
+  color: #fff;
+  background-color: #ffc107;
+  border-color: #ffc107;
+}
+
+.btn-outline-info:hover {
+  color: #fff;
+  background-color: #0dcaf0;
+  border-color: #0dcaf0;
+}
+
+.btn-outline-primary:hover {
+  color: #fff;
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.btn-outline-success:hover {
+  color: #fff;
+  background-color: #198754;
+  border-color: #198754;
+}
+
+/* Actions */
+.d-grid {
+  display: grid;
+}
+
+.d-grid.gap-2 {
+  gap: 0.5rem;
+}
+
+/* États de la mission */
+.text-success {
+  color: #198754 !important;
+}
+
+.text-info {
+  color: #0dcaf0 !important;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+}
+
+.text-danger {
+  color: #dc3545 !important;
+}
+
+.text-primary {
+  color: #0d6efd !important;
+}
+
+/* Styles pour la modale de détails */
+.modal-header {
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-body .card {
+  border: none;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.modal-body .card-title {
+  color: #333;
+  border-bottom: 2px solid #0d6efd;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.modal-body .table {
+  font-size: 0.9rem;
+}
+
+.modal-body .table thead {
+  background-color: #f8f9fa;
+}
+
+.modal-body .table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.modal-body img {
+  border: 1px solid #dee2e6;
+}
+
+/* Animation de la modale */
+.modal.fade .modal-dialog {
+  transform: scale(0.8);
+  opacity: 0;
+  transition: all 0.3s ease-out;
+}
+
+.modal.show .modal-dialog {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Alerte paiement à la livraison */
+.alert {
+  border-radius: 0.375rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .d-sm-flex {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  
+  .mb-2.mb-sm-0 {
+    margin-bottom: 1rem !important;
+  }
+
+  .row.g-3 {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .modal-body .table {
+    font-size: 0.8rem;
+  }
+
+  .modal-body img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+}
+

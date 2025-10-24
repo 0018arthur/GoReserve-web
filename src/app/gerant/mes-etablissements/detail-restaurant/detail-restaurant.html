@@ -276,7 +276,7 @@ About restaurant START -->
 							<div class="card-header border-bottom bg-transparent px-0 pt-0">
 								<div class="d-flex justify-content-between align-items-center">
 									<h3 class="mb-0">Heures de travail</h3>
-									<button class="btn btn-primary" (click)="isAddingWorkingHours = true">
+									<button class="btn btn-primary" (click)="isAddingHeuresTravail = true">
 										<i class="fas fa-plus me-1"></i>Ajouter des heures
 									</button>
 								</div>
@@ -285,15 +285,15 @@ About restaurant START -->
 							<!-- Card body START -->
 							<div class="card-body pt-4 p-0">
 								<!-- Formulaire d'ajout d'heures de travail START -->
-								<div class="card bg-transparent" *ngIf="isAddingWorkingHours">
+								<div class="card bg-transparent" *ngIf="isAddingHeuresTravail">
 									<div class="card-header border-bottom bg-transparent px-0 pt-0">
 										<h4 class="mb-0">Ajouter des heures de travail</h4>
 									</div>
 									<div class="card-body pt-4 p-0">
-										<form class="row g-3" [formGroup]="workingHoursForm" (ngSubmit)="addWorkingHours()">
+										<form class="row g-3" [formGroup]="heuresTravailForm" (ngSubmit)="addHeuresTravail()">
 											<div class="col-md-6">
-												<label for="dayOfWeek" class="form-label">Jour de la semaine *</label>
-												<select class="form-select" id="dayOfWeek" formControlName="dayOfWeek">
+												<label for="jourSemaine" class="form-label">Jour de la semaine *</label>
+												<select class="form-select" id="jourSemaine" formControlName="jourSemaine">
 													<option value="">Sélectionner un jour</option>
 													<option value="lundi">Lundi</option>
 													<option value="mardi">Mardi</option>
@@ -305,27 +305,27 @@ About restaurant START -->
 												</select>
 											</div>
 											<div class="col-md-3">
-												<label for="openingTime" class="form-label">Heure d'ouverture *</label>
-												<input type="time" class="form-control" id="openingTime" formControlName="openingTime">
+												<label for="heureOuverture" class="form-label">Heure d'ouverture *</label>
+												<input type="time" class="form-control" id="heureOuverture" formControlName="heureOuverture">
 											</div>
 											<div class="col-md-3">
-												<label for="closingTime" class="form-label">Heure de fermeture *</label>
-												<input type="time" class="form-control" id="closingTime" formControlName="closingTime">
+												<label for="heureFermeture" class="form-label">Heure de fermeture *</label>
+												<input type="time" class="form-control" id="heureFermeture" formControlName="heureFermeture">
 											</div>
 											<div class="col-12">
 												<div class="form-check">
-													<input class="form-check-input" type="checkbox" id="isClosed" formControlName="isClosed">
-													<label class="form-check-label" for="isClosed">
+													<input class="form-check-input" type="checkbox" id="estFerme" formControlName="estFerme">
+													<label class="form-check-label" for="estFerme">
 														Fermé ce jour
 													</label>
 												</div>
 											</div>
 											<div class="col-12">
 												<div class="d-flex gap-2">
-													<button type="submit" class="btn btn-primary" [disabled]="workingHoursForm.invalid">
+													<button type="submit" class="btn btn-primary" [disabled]="heuresTravailForm.invalid">
 														<i class="fas fa-save me-2"></i>Enregistrer
 													</button>
-													<button type="button" class="btn btn-outline-secondary" (click)="cancelAddWorkingHours()">
+													<button type="button" class="btn btn-outline-secondary" (click)="cancelAddHeuresTravail()">
 														<i class="fas fa-times me-2"></i>Annuler
 													</button>
 												</div>
@@ -336,27 +336,27 @@ About restaurant START -->
 								<!-- Formulaire d'ajout d'heures de travail END -->
 
 								<!-- Liste des heures de travail START -->
-								<div class="row g-3" *ngIf="workingHours.length > 0">
-									<div class="col-md-6 col-lg-4" *ngFor="let hours of workingHours">
+								<div class="row g-3" *ngIf="heuresTravail.length > 0">
+									<div class="col-md-6 col-lg-4" *ngFor="let hours of heuresTravail">
 										<div class="card border">
 											<div class="card-body">
 												<div class="d-flex justify-content-between align-items-start mb-2">
-													<h6 class="card-title mb-0">{{ getDayName(hours.dayOfWeek) }}</h6>
+													<h6 class="card-title mb-0">{{ getDayName(hours.jourSemaine) }}</h6>
 													<div class="dropdown">
 														<button class="btn btn-link p-0 mb-0" type="button" data-bs-toggle="dropdown">
 															<i class="fas fa-ellipsis-v"></i>
 														</button>
 														<ul class="dropdown-menu">
-															<li><a class="dropdown-item" href="#" (click)="editWorkingHours(hours); $event.preventDefault()"><i class="fas fa-edit me-2"></i>Modifier</a></li>
-															<li><a class="dropdown-item text-danger" href="#" (click)="deleteWorkingHours(hours.id); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+															<li><a class="dropdown-item" href="#" (click)="editHeuresTravail(hours); $event.preventDefault()"><i class="fas fa-edit me-2"></i>Modifier</a></li>
+															<li><a class="dropdown-item text-danger" href="#" (click)="deleteHeuresTravail(hours.trackingId); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
 														</ul>
 													</div>
 												</div>
-												<div *ngIf="hours.isClosed" class="text-danger">
+												<div *ngIf="hours.estFerme" class="text-danger">
 													<i class="fas fa-times-circle me-1"></i>Fermé
 												</div>
-												<div *ngIf="!hours.isClosed" class="text-success">
-													<i class="fas fa-clock me-1"></i>{{ hours.openingTime }} - {{ hours.closingTime }}
+												<div *ngIf="!hours.estFerme" class="text-success">
+													<i class="fas fa-clock me-1"></i>{{ hours.heureOuverture }} - {{ hours.heureFermeture }}
 												</div>
 											</div>
 										</div>
@@ -365,11 +365,11 @@ About restaurant START -->
 								<!-- Liste des heures de travail END -->
 
 								<!-- Message si aucune heure -->
-								<div class="text-center py-5" *ngIf="workingHours.length === 0">
+								<div class="text-center py-5" *ngIf="heuresTravail.length === 0">
 									<i class="fas fa-clock fs-1 text-muted mb-3"></i>
 									<h5 class="text-muted">Aucune heure de travail définie</h5>
 									<p class="text-muted mb-4">Ajoutez les heures d'ouverture de votre restaurant pour informer vos clients.</p>
-									<button class="btn btn-primary" (click)="isAddingWorkingHours = true">
+									<button class="btn btn-primary" (click)="isAddingHeuresTravail = true">
 										<i class="fas fa-plus me-2"></i>Ajouter les premières heures
 									</button>
 								</div>
@@ -400,12 +400,12 @@ About restaurant START -->
 							<div class="card-body pt-4 p-0">
 								<form class="row g-3" [formGroup]="menuForm" (ngSubmit)="addMenu()">
 									<div class="col-md-6">
-										<label for="menuName" class="form-label">Nom du plat *</label>
-										<input type="text" class="form-control" id="menuName" formControlName="name" placeholder="Ex: Poulet grillé">
+										<label for="menuNom" class="form-label">Nom du plat *</label>
+										<input type="text" class="form-control" id="menuNom" formControlName="nom" placeholder="Ex: Poulet grillé">
 									</div>
 									<div class="col-md-6">
-										<label for="menuCategory" class="form-label">Catégorie *</label>
-										<select class="form-select" id="menuCategory" formControlName="category">
+										<label for="menuCategorie" class="form-label">Catégorie *</label>
+										<select class="form-select" id="menuCategorie" formControlName="categorie">
 											<option value="">Sélectionner une catégorie</option>
 											<option value="entree">Entrée</option>
 											<option value="plat_principal">Plat principal</option>
@@ -415,12 +415,12 @@ About restaurant START -->
 										</select>
 									</div>
 									<div class="col-md-6">
-										<label for="menuPrice" class="form-label">Prix (FCFA) *</label>
-										<input type="number" class="form-control" id="menuPrice" formControlName="price" placeholder="0">
+										<label for="menuPrix" class="form-label">Prix (FCFA) *</label>
+										<input type="number" class="form-control" id="menuPrix" formControlName="prix" placeholder="0">
 									</div>
 									<div class="col-md-6">
-										<label for="menuPreparationTime" class="form-label">Temps de préparation</label>
-										<input type="text" class="form-control" id="menuPreparationTime" formControlName="preparationTime" placeholder="Ex: 15 min, 30 min">
+										<label for="menuTempsPreparation" class="form-label">Temps de préparation</label>
+										<input type="text" class="form-control" id="menuTempsPreparation" formControlName="tempsPreparation" placeholder="Ex: 15 min, 30 min">
 									</div>
 									<div class="col-12">
 										<label for="menuDescription" class="form-label">Description du plat</label>
@@ -433,25 +433,25 @@ About restaurant START -->
 												id="menuImages" 
 												accept="image/*" 
 												multiple 
-												(change)="onImagesSelect($event)"
+												(change)="onMenuImagesSelect($event)"
 												#menuImagesInput>
 											<label for="menuImages" class="file-upload-label">
-												<span class="upload-icon">{{ selectedImages.length > 0 ? '✅' : '📷' }}</span>
-												{{ selectedImages.length > 0 ? selectedImages.length + ' image(s) sélectionnée(s)' : 'Cliquez pour sélectionner les images' }}
+												<span class="upload-icon">{{ selectedMenuImages.length > 0 ? '✅' : '📷' }}</span>
+												{{ selectedMenuImages.length > 0 ? selectedMenuImages.length + ' image(s) sélectionnée(s)' : 'Cliquez pour sélectionner les images' }}
 											</label>
 										</div>
-										<div *ngIf="selectedImages.length < 2" class="error-message">
+										<div *ngIf="selectedMenuImages.length < 2" class="error-message">
 											Veuillez sélectionner au moins 2 images pour ce plat
 										</div>
 									</div>
 
 									<!-- Prévisualisation des images -->
-									<div class="row g-2" *ngIf="selectedImages.length > 0">
+									<div class="row g-2" *ngIf="selectedMenuImages.length > 0">
 										<div class="mb-3 col-md-12">
 											<div id="menuImagesPreview" class="image-preview-container">
-												<div *ngFor="let image of selectedImages; let i = index" class="image-preview-item">
+												<div *ngFor="let image of selectedMenuImages; let i = index" class="image-preview-item">
 													<img [src]="image.preview" alt="Aperçu" class="preview-image">
-													<button type="button" class="remove-image" (click)="removeImage(i)">×</button>
+													<button type="button" class="remove-image" (click)="removeMenuImage(i)">×</button>
 													<div class="image-info">
 														<div class="image-name">{{ image.name }}</div>
 														<div class="image-size">{{ image.size }}</div>
@@ -461,34 +461,36 @@ About restaurant START -->
 										</div>
 									</div>
 									<div class="col-md-6">
-										<label for="menuAvailability" class="form-label">Disponibilité</label>
-										<select class="form-select" id="menuAvailability" formControlName="availability">
-											<option value="available">Disponible</option>
-											<option value="unavailable">Indisponible</option>
-											<option value="seasonal">Saisonnier</option>
+										<label for="menuEtat" class="form-label">Disponibilité</label>
+										<select class="form-select" id="menuEtat" formControlName="etat">
+											<option value="DISPONIBLE">Disponible</option>
+											<option value="INDISPONIBLE">Indisponible</option>
+											<option value="SAISONNIER">Saisonnier</option>
 										</select>
 									</div>
 									<div class="col-md-6">
-										<label for="menuStatus" class="form-label">Statut</label>
-										<select class="form-select" id="menuStatus" formControlName="status">
-											<option value="active">Actif</option>
-											<option value="inactive">Inactif</option>
+										<label for="menuStatut" class="form-label">Statut</label>
+										<select class="form-select" id="menuStatut" formControlName="statut">
+											<option value="ACTIF">Actif</option>
+											<option value="INACTIF">Inactif</option>
 										</select>
 									</div>
 									<div class="col-12">
 										<div class="form-check">
-											<input class="form-check-input" type="checkbox" id="menuIsSpecial" formControlName="isSpecial">
-											<label class="form-check-label" for="menuIsSpecial">
+											<input class="form-check-input" type="checkbox" id="menuSpecial" formControlName="special">
+											<label class="form-check-label" for="menuSpecial">
 												Plat spécial du chef
 											</label>
 										</div>
 									</div>
 									<div class="col-12">
 										<div class="d-flex gap-2">
-											<button type="submit" class="btn btn-primary" [disabled]="menuForm.invalid || selectedImages.length < 2">
-												<i class="fas fa-save me-2"></i>Enregistrer le plat
+											<button type="submit" class="btn btn-primary" [disabled]="menuForm.invalid || selectedMenuImages.length < 2 || isSubmittingMenu">
+												<span *ngIf="isSubmittingMenu" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+												<i *ngIf="!isSubmittingMenu" class="fas fa-save me-2"></i>
+												{{ isSubmittingMenu ? 'Enregistrement...' : 'Enregistrer le plat' }}
 											</button>
-											<button type="button" class="btn btn-outline-secondary" (click)="cancelAddMenu()">
+											<button type="button" class="btn btn-outline-secondary" (click)="cancelAddMenu()" [disabled]="isSubmittingMenu">
 												<i class="fas fa-times me-2"></i>Annuler
 											</button>
 										</div>
@@ -503,7 +505,7 @@ About restaurant START -->
 							<div class="card-header border-bottom bg-transparent px-0 pt-0">
 								<div class="d-flex justify-content-between align-items-center">
 									<h3 class="mb-0">Menu du restaurant</h3>
-									<span class="badge bg-primary">{{ restaurantMenus.length }} plat(s)</span>
+									<span class="badge bg-primary">{{ (restaurantMenus.length || 0) }} plat(s)</span>
 								</div>
 							</div>
 							<div class="card-body pt-4 p-0">
@@ -521,8 +523,8 @@ About restaurant START -->
 									<div class="col-md-4">
 										<select class="form-select" id="filterMenuStatus">
 											<option value="">Tous les statuts</option>
-											<option value="active">Actif</option>
-											<option value="inactive">Inactif</option>
+											<option value="active">ACTIF</option>
+											<option value="inactive">INACTIF</option>
 											<option value="available">Disponible</option>
 											<option value="unavailable">Indisponible</option>
 										</select>
@@ -534,24 +536,55 @@ About restaurant START -->
 								<!-- Filtres END -->
 
 								<!-- Menu Grid START -->
-								<div class="row g-4" *ngIf="restaurantMenus.length > 0">
+								<div class="row g-4" *ngIf="(restaurantMenus.length || 0) > 0">
 									<div class="col-sm-6 col-lg-4 col-xl-3" *ngFor="let menu of restaurantMenus">
 										<div class="card shadow h-100">
 											<div class="position-relative">
-												<!-- Image -->
-												<img [src]="menu.images && menu.images.length > 0 ? menu.images[0] : 'assets/images/category/directory/01.jpg'" 
-													 class="card-img-top" 
-													 alt="{{ menu.name }}"
-													 style="height: 200px; object-fit: cover;">
+												<!-- Carousel pour plusieurs images -->
+												<div *ngIf="menu.images && menu.images.length > 1" class="carousel-custom">
+													<!-- Image actuelle -->
+													<img [src]="baseUrl + menu.images[getCurrentMenuImageIndex(menu.trackingId)] || 'assets/images/category/directory/01.jpg'" 
+														 class="card-img-top" 
+														 alt="{{ menu.nom }} - Image {{ getCurrentMenuImageIndex(menu.trackingId) + 1 }}"
+														 style="height: 200px; object-fit: cover;"
+														 (error)="onImageError($event)">
+													
+													<!-- Contrôles du carousel -->
+													<button class="carousel-control-prev" 
+															type="button" 
+															(click)="previousMenuImage(menu.trackingId, menu.images.length)"
+															*ngIf="menu.images && menu.images.length > 1">
+														<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+														<span class="visually-hidden">Précédent</span>
+													</button>
+													<button class="carousel-control-next" 
+															type="button" 
+															(click)="nextMenuImage(menu.trackingId, menu.images.length)"
+															*ngIf="menu.images && menu.images.length > 1">
+														<span class="carousel-control-next-icon" aria-hidden="true"></span>
+														<span class="visually-hidden">Suivant</span>
+													</button>
+													
+												</div>
+												
+												<!-- Image unique -->
+												<div *ngIf="!menu.images || menu.images.length <= 1">
+													<img [src]="baseUrl + (menu.images?.[0] || '') || 'assets/images/category/directory/01.jpg'" 
+														 class="card-img-top" 
+														 alt="{{ menu.nom }}"
+														 style="height: 200px; object-fit: cover;"
+														 (error)="onImageError($event)">
+												</div>
+												
 												<!-- Overlay -->
 												<div class="card-img-overlay p-3 z-index-1">
 													<div class="badge" [ngClass]="{
-														'text-bg-success': menu.availability === 'available',
-														'text-bg-warning': menu.availability === 'seasonal',
-														'text-bg-danger': menu.availability === 'unavailable'
+														'text-bg-success': menu.etat === 'DISPONIBLE',
+														'text-bg-warning': menu.etat === 'SAISONNIER',
+														'text-bg-danger': menu.etat === 'INDISPONIBLE'
 													}">
-														{{ menu.availability === 'available' ? 'Disponible' : 
-														   menu.availability === 'seasonal' ? 'Saisonnier' : 'Indisponible' }}
+														{{ menu.etat === 'DISPONIBLE' ? 'Disponible' : 
+														   menu.etat === 'SAISONNIER' ? 'Saisonnier' : 'Indisponible' }}
 													</div>
 												</div>
 											</div>	
@@ -560,49 +593,60 @@ About restaurant START -->
 											<div class="card-body px-3">
 												<!-- Title -->
 												<h5 class="card-title mb-0">
-													<a href="#" class="stretched-link" (click)="viewMenuDetails(menu); $event.preventDefault()">{{ menu.name }}</a>
+													<a href="#" (click)="viewMenuDetails(menu); $event.preventDefault()">{{ menu.nom }}</a>
 												</h5>
 												<span class="small">
-													<i class="fas fa-utensils me-2"></i>{{ getMenuCategoryName(menu.category) }}
+													<i class="fas fa-utensils me-2"></i>{{ getMenuCategoryName(menu.categorie) }}
 												</span>
 
 												<!-- List -->
-												<ul class="nav nav-divider mt-3 mb-0">
-													<li class="nav-item h6 fw-normal mb-0" *ngIf="menu.preparationTime">
-														<i class="fas fa-clock text-warning me-2"></i>{{ menu.preparationTime }}
-													</li>
-													<li class="nav-item h6 fw-normal mb-0" *ngIf="menu.isSpecial">
+												<div class="d-flex justify-content-between align-items-center mt-3 mb-0">
+													<div class="h6 fw-normal mb-0" *ngIf="menu.tempsPreparation">
+														<i class="fas fa-clock text-warning me-2"></i>{{ menu.tempsPreparation }}
+													</div>
+													<div class="h6 fw-normal mb-0" *ngIf="menu.special">
 														<i class="fas fa-crown text-danger me-2"></i>Spécial du chef
-													</li>
-												</ul>
+													</div>
+												</div>
 											</div>
 											<!-- Card body END -->
 
 											<!-- Card footer START-->
-											<div class="card-footer pt-0">
-												<!-- Price and Button -->
-												<div class="d-sm-flex justify-content-sm-between align-items-center flex-wrap">
-													<!-- Price -->
-													<div class="hstack gap-2">
-														<h5 class="fw-normal text-success mb-0">{{ menu.price }} FCFA</h5>
-														<small>/portion</small>
-													</div>
-													<!-- Button -->
-													<div class="mt-2 mt-sm-0">
-														<div class="dropdown">
-															<button class="btn btn-link p-0 mb-0" type="button" data-bs-toggle="dropdown">
-																<i class="fas fa-ellipsis-v"></i>
-															</button>
-															<ul class="dropdown-menu">
-																<li><a class="dropdown-item" href="#" (click)="editMenu(menu); $event.preventDefault()"><i class="fas fa-edit me-2"></i>Modifier</a></li>
-																<li><a class="dropdown-item" href="#" (click)="viewMenuDetails(menu); $event.preventDefault()"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
-																<li><hr class="dropdown-divider"></li>
-																<li><a class="dropdown-item text-danger" href="#" (click)="deleteMenu(menu.id); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
-															</ul>
-														</div>
-													</div>
+									<div class="card-footer pt-0">
+										<!-- Price -->
+										<div class="d-flex justify-content-between align-items-center mb-2">
+											<div class="hstack gap-2">
+												<h5 class="fw-normal text-success mb-0">{{ menu.prix }} FCFA</h5>
+												<small>/portion</small>
+											</div>
+										</div>
+										
+										<!-- Actions (statut + power + menu) alignées en dessous du prix -->
+										<div class="d-flex justify-content-between align-items-center">
+											<span class="badge" [ngClass]="{
+												'bg-success': menu.statut === 'ACTIF',
+												'bg-secondary': menu.statut === 'INACTIF'
+											}">
+												{{ menu.statut === 'ACTIF' ? 'ACTIF' : 'INACTIF' }}
+											</span>
+											<div class="d-flex gap-2">
+												<button class="btn btn-sm btn-outline-primary" (click)="toggleMenuStatus(menu)">
+													<i class="fas fa-power-off"></i>
+												</button>
+												<div class="dropdown">
+													<button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+														<i class="fas fa-ellipsis-v"></i>
+													</button>
+													<ul class="dropdown-menu">
+														<li><a class="dropdown-item" href="#" (click)="editMenu(menu); $event.preventDefault()"><i class="fas fa-edit me-2"></i>Modifier</a></li>
+														<li><a class="dropdown-item" href="#" (click)="viewMenuDetails(menu); $event.preventDefault()"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
+														<li><hr class="dropdown-divider"></li>
+														<li><a class="dropdown-item text-danger" href="#" (click)="deleteMenu(menu.trackingId); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+													</ul>
 												</div>
 											</div>
+										</div>
+									</div>
 											<!-- Card footer END -->
 										</div>
 									</div>
@@ -610,7 +654,7 @@ About restaurant START -->
 								<!-- Menu Grid END -->
 
 								<!-- Message si aucun plat -->
-								<div class="text-center py-5" *ngIf="restaurantMenus.length === 0">
+								<div class="text-center py-5" *ngIf="(restaurantMenus.length || 0) === 0">
 									<i class="fas fa-book fs-1 text-muted mb-3"></i>
 									<h5 class="text-muted">Aucun plat disponible</h5>
 									<p class="text-muted mb-4">Commencez par ajouter des plats à votre menu pour proposer une offre culinaire à vos clients.</p>
@@ -643,54 +687,39 @@ About restaurant START -->
 							<div class="card-body pt-4 p-0">
 								<form class="row g-3" [formGroup]="serviceForm" (ngSubmit)="addService()">
 									<div class="col-md-6">
-										<label for="serviceName" class="form-label">Nom du service *</label>
-										<input type="text" class="form-control" id="serviceName" formControlName="name" placeholder="Ex: Service de traiteur">
+										<label for="serviceNom" class="form-label">Nom du service *</label>
+										<input type="text" class="form-control" id="serviceNom" formControlName="nom" placeholder="Ex: Service de traiteur">
 									</div>
 									<div class="col-md-6">
-										<label for="serviceCategory" class="form-label">Catégorie *</label>
-										<select class="form-select" id="serviceCategory" formControlName="category">
-											<option value="">Sélectionner une catégorie</option>
-											<option value="catering">Traiteur</option>
-											<option value="delivery">Livraison</option>
-											<option value="bar">Bar</option>
-											<option value="events">Événements</option>
-											<option value="tasting">Dégustation</option>
-											<option value="cooking">Cuisine</option>
-											<option value="other">Autre</option>
+										<label for="serviceTypePrix" class="form-label">Type de prix *</label>
+										<select class="form-select" id="serviceTypePrix" formControlName="typePrix">
+											<option value="GRATUIT">Gratuit</option>
+											<option value="PAYANT">Payant</option>
 										</select>
-									</div>
-									<div class="col-md-6">
-										<label for="servicePrice" class="form-label">Prix (FCFA)</label>
-										<input type="number" class="form-control" id="servicePrice" formControlName="price" placeholder="0">
-									</div>
-									<div class="col-md-6">
-										<label for="serviceDuration" class="form-label">Durée</label>
-										<input type="text" class="form-control" id="serviceDuration" formControlName="duration" placeholder="Ex: 2h30, Toute la journée">
 									</div>
 									<div class="col-12">
 										<label for="serviceDescription" class="form-label">Description du service</label>
 										<textarea class="form-control" id="serviceDescription" formControlName="description" rows="3" placeholder="Décrivez les détails du service..."></textarea>
 									</div>
 									<div class="col-md-6">
-										<label for="serviceAvailability" class="form-label">Disponibilité</label>
-										<select class="form-select" id="serviceAvailability" formControlName="availability">
-											<option value="24h">24h/24</option>
-											<option value="business">Heures d'ouverture</option>
-											<option value="weekend">Weekend uniquement</option>
-											<option value="custom">Personnalisé</option>
+										<label for="serviceDisponibilite" class="form-label">Disponibilité</label>
+										<select class="form-select" id="serviceDisponibilite" formControlName="disponibilite">
+											<option value="H24">24h/24</option>
+											<option value="HEURES_OUVERTURE">Heures d'ouverture</option>
+											<option value="WEEKEND_UNIQUEMENT">Weekend uniquement</option>
 										</select>
 									</div>
 									<div class="col-md-6">
-										<label for="serviceStatus" class="form-label">Statut</label>
-										<select class="form-select" id="serviceStatus" formControlName="status">
-											<option value="active">Actif</option>
-											<option value="inactive">Inactif</option>
+										<label for="serviceStatut" class="form-label">Statut</label>
+										<select class="form-select" id="serviceStatut" formControlName="statut">
+											<option value="ACTIF">Actif</option>
+											<option value="INACTIF">Inactif</option>
 										</select>
 									</div>
 									<div class="col-12">
 										<div class="form-check">
-											<input class="form-check-input" type="checkbox" id="requiresReservation" formControlName="requiresReservation">
-											<label class="form-check-label" for="requiresReservation">Réservation requise</label>
+											<input class="form-check-input" type="checkbox" id="serviceReservationRequise" formControlName="reservationRequise">
+											<label class="form-check-label" for="serviceReservationRequise">Réservation requise</label>
 										</div>
 									</div>
 									<div class="col-12">
@@ -713,7 +742,7 @@ About restaurant START -->
 							<div class="card-header border-bottom bg-transparent px-0 pt-0">
 								<div class="d-flex justify-content-between align-items-center">
 									<h3 class="mb-0">Services disponibles</h3>
-									<span class="badge bg-primary">{{ restaurantServices.length }} service(s)</span>
+									<span class="badge bg-primary">{{ (restaurantServices.length || 0) }} service(s)</span>
 								</div>
 							</div>
 							<div class="card-body pt-4 p-0">
@@ -733,8 +762,8 @@ About restaurant START -->
 									<div class="col-md-4">
 										<select class="form-select" id="filterStatus">
 											<option value="">Tous les statuts</option>
-											<option value="active">Actif</option>
-											<option value="inactive">Inactif</option>
+											<option value="active">ACTIF</option>
+											<option value="inactive">INACTIF</option>
 											<option value="maintenance">En maintenance</option>
 										</select>
 									</div>
@@ -745,18 +774,17 @@ About restaurant START -->
 								<!-- Filtres END -->
 
 								<!-- Services Grid START -->
-								<div class="row g-4" *ngIf="restaurantServices.length > 0">
+								<div class="row g-4" *ngIf="(restaurantServices.length || 0) > 0">
 									<div class="col-md-6 col-lg-4" *ngFor="let service of restaurantServices">
 										<div class="card h-100 border">
 											<div class="card-body d-flex flex-column">
 												<div class="d-flex justify-content-between align-items-start mb-3">
 													<div class="d-flex align-items-center">
 														<div class="bg-primary bg-opacity-10 rounded-2 p-2 me-3">
-															<i [class]="getServiceIcon(service.category) + ' text-primary'"></i>
+															<i class="fas fa-concierge-bell text-primary"></i>
 														</div>
 														<div>
-															<h6 class="card-title mb-1">{{ service.name }}</h6>
-															<span class="badge bg-secondary bg-opacity-10 text-secondary">{{ getCategoryName(service.category) }}</span>
+															<h6 class="card-title mb-1">{{ service.nom }}</h6>
 														</div>
 													</div>
 													<div class="dropdown">
@@ -765,9 +793,9 @@ About restaurant START -->
 														</button>
 														<ul class="dropdown-menu">
 															<li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Modifier</a></li>
-															<li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
+															<li><a class="dropdown-item" href="#" (click)="viewServiceDetails(service); $event.preventDefault()"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
 															<li><hr class="dropdown-divider"></li>
-															<li><a class="dropdown-item text-danger" href="#" (click)="deleteService(service.id); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+															<li><a class="dropdown-item text-danger" href="#" (click)="deleteService(service.trackingId); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
 														</ul>
 													</div>
 												</div>
@@ -775,13 +803,12 @@ About restaurant START -->
 												<p class="card-text text-muted small mb-3">{{ service.description }}</p>
 												
 												<div class="row g-2 mb-3">
-													<div class="col-6">
-														<small class="text-muted">Prix</small>
-														<div class="fw-bold">{{ service.price ? service.price + ' FCFA' : 'Gratuit' }}</div>
-													</div>
-													<div class="col-6">
-														<small class="text-muted">Durée</small>
-														<div class="fw-bold">{{ service.duration || 'Non spécifié' }}</div>
+													<div class="col-12">
+														<small class="text-muted">Type de prix</small>
+														<div class="fw-bold">
+															<span *ngIf="service.typePrix === 'GRATUIT'" class="badge bg-success">Gratuit</span>
+															<span *ngIf="service.typePrix === 'PAYANT'" class="badge bg-primary">Payant</span>
+														</div>
 													</div>
 												</div>
 
@@ -789,18 +816,18 @@ About restaurant START -->
 												<div class="mt-auto">
 													<div class="d-flex justify-content-between align-items-center">
 														<span class="badge" [ngClass]="{
-															'bg-success': service.status === 'active',
-															'bg-secondary': service.status === 'inactive',
-															'bg-warning': service.status === 'maintenance'
+															'bg-success': service.statut === 'ACTIF',
+															'bg-secondary': service.statut === 'INACTIF',
+															'bg-warning': service.statut === 'MAINTENANCE'
 														}">
-															{{ service.status === 'active' ? 'Actif' : 
-															   service.status === 'inactive' ? 'Inactif' : 'Maintenance' }}
+															{{ service.statut === 'ACTIF' ? 'Actif' : 
+															   service.statut === 'INACTIF' ? 'Inactif' : 'Maintenance' }}
 														</span>
 														<div class="d-flex gap-2">
 															<button class="btn btn-sm btn-outline-primary" (click)="toggleServiceStatus(service)">
 																<i class="fas fa-power-off"></i>
 															</button>
-															<span class="badge bg-info" *ngIf="service.requiresReservation">Réservation requise</span>
+															<span class="badge bg-info" *ngIf="service.reservationRequise">Réservation requise</span>
 														</div>
 													</div>
 												</div>
@@ -811,7 +838,7 @@ About restaurant START -->
 								<!-- Services Grid END -->
 
 								<!-- Message si aucun service -->
-								<div class="text-center py-5" *ngIf="restaurantServices.length === 0">
+								<div class="text-center py-5" *ngIf="(restaurantServices.length || 0) === 0">
 									<i class="fas fa-concierge-bell fs-1 text-muted mb-3"></i>
 									<h5 class="text-muted">Aucun service disponible</h5>
 									<p class="text-muted mb-4">Commencez par ajouter des services à votre restaurant pour améliorer l'expérience de vos clients.</p>
@@ -875,8 +902,8 @@ About restaurant START -->
 									<div class="col-md-4">
 										<label for="equipmentStatus" class="form-label">Statut *</label>
 										<select class="form-select" id="equipmentStatus" formControlName="status">
-											<option value="active">Actif</option>
-											<option value="inactive">Inactif</option>
+											<option value="active">ACTIF</option>
+											<option value="inactive">INACTIF</option>
 											<option value="maintenance">En maintenance</option>
 										</select>
 									</div>
@@ -924,7 +951,7 @@ About restaurant START -->
 							<div class="card-header border-bottom bg-transparent px-0 pt-0">
 								<div class="d-flex justify-content-between align-items-center">
 									<h3 class="mb-0">Équipements disponibles</h3>
-									<span class="badge bg-primary">{{ restaurantEquipments.length }} équipement(s)</span>
+									<span class="badge bg-primary">{{ (restaurantEquipments.length || 0) }} équipement(s)</span>
 								</div>
 							</div>
 							<div class="card-body pt-4 p-0">
@@ -942,8 +969,8 @@ About restaurant START -->
 									<div class="col-md-3">
 										<select class="form-select" id="filterEquipmentStatus">
 											<option value="">Tous les statuts</option>
-											<option value="active">Actif</option>
-											<option value="inactive">Inactif</option>
+											<option value="active">ACTIF</option>
+											<option value="inactive">INACTIF</option>
 											<option value="maintenance">En maintenance</option>
 											<option value="out_of_order">Hors service</option>
 										</select>
@@ -965,7 +992,7 @@ About restaurant START -->
 								<!-- Filtres END -->
 
 								<!-- Équipements Grid START -->
-								<div class="row g-4" *ngIf="restaurantEquipments.length > 0">
+								<div class="row g-4" *ngIf="(restaurantEquipments.length || 0) > 0">
 									<div class="col-md-6 col-lg-4" *ngFor="let equipment of restaurantEquipments">
 										<div class="card h-100 border">
 											<div class="card-body d-flex flex-column">
@@ -1059,7 +1086,7 @@ About restaurant START -->
 								<!-- Équipements Grid END -->
 
 								<!-- Message si aucun équipement -->
-								<div class="text-center py-5" *ngIf="restaurantEquipments.length === 0">
+								<div class="text-center py-5" *ngIf="(restaurantEquipments.length || 0) === 0">
 									<i class="fas fa-wifi fs-1 text-muted mb-3"></i>
 									<h5 class="text-muted">Aucun équipement disponible</h5>
 									<p class="text-muted mb-4">Commencez par ajouter des équipements à votre restaurant pour améliorer l'expérience de vos clients.</p>
@@ -1513,60 +1540,60 @@ About restaurant START -->
 					<div class="vstack gap-5">
 						<!-- Politiques Header -->
 						<div class="d-flex justify-content-end align-items-center">
-							<button class="btn btn-primary" (click)="isAddingPolicy = true">
+							<button class="btn btn-primary" (click)="isAddingPolitique = true">
 								<i class="fas fa-plus me-1"></i>Ajouter une politique
 							</button>
 						</div>
 
 						<!-- Add Policy Form -->
-						<div class="card bg-transparent" *ngIf="isAddingPolicy">
+						<div class="card bg-transparent" *ngIf="isAddingPolitique">
 							<div class="card-header">
 								<h5 class="mb-0">Ajouter une nouvelle politique</h5>
 							</div>
 							<div class="card-body">
-								<form [formGroup]="policyForm" (ngSubmit)="addPolicy()">
+								<form [formGroup]="politiqueForm" (ngSubmit)="addPolitique()">
 									<div class="row g-3">
 										<div class="col-md-6">
 											<label class="form-label">Titre *</label>
-											<input type="text" class="form-control" formControlName="title" placeholder="Ex: Politique de réservation">
+											<input type="text" class="form-control" formControlName="titre" placeholder="Ex: Politique de réservation">
 										</div>
 										<div class="col-md-6">
 											<label class="form-label">Catégorie *</label>
-											<select class="form-select" formControlName="category">
+											<select class="form-select" formControlName="categorie">
 												<option value="">Sélectionner une catégorie</option>
-												<option value="reservation">Réservation</option>
-												<option value="payment">Paiement</option>
-												<option value="dress_code">Code vestimentaire</option>
-												<option value="children">Enfants</option>
-												<option value="other">Autre</option>
+											<option value="reservation">Réservation</option>
+											<option value="paiement">Paiement</option>
+											<option value="code_vestimentaire">Code vestimentaire</option>
+											<option value="enfants">Enfants</option>
+											<option value="autre">Autre</option>
 											</select>
 										</div>
 										<div class="col-md-6">
 											<label class="form-label">Priorité *</label>
-											<select class="form-select" formControlName="priority">
-												<option value="low">Faible</option>
-												<option value="medium">Moyenne</option>
-												<option value="high">Élevée</option>
-												<option value="critical">Critique</option>
+											<select class="form-select" formControlName="priorite">
+												<option value="FAIBLE">Faible</option>
+												<option value="MOYENNE">Moyenne</option>
+												<option value="ELEVEE">Élevée</option>
+												<option value="CRITIQUE">Critique</option>
 											</select>
 										</div>
 										<div class="col-md-6">
 											<label class="form-label">Applicable à *</label>
-											<select class="form-select" formControlName="applicableTo">
-												<option value="all_guests">Tous les clients</option>
-												<option value="domestic_guests">Clients nationaux</option>
-												<option value="international_guests">Clients internationaux</option>
-												<option value="group_bookings">Réservations de groupe</option>
-												<option value="corporate_bookings">Réservations d'entreprise</option>
+											<select class="form-select" formControlName="applicableA">
+												<option value="tous_clients">Tous les clients</option>
+												<option value="clients_nationaux">Clients nationaux</option>
+												<option value="clients_internationaux">Clients internationaux</option>
+												<option value="reservations_groupe">Réservations de groupe</option>
+												<option value="reservations_entreprise">Réservations d'entreprise</option>
 											</select>
 										</div>
 										<div class="col-md-6">
 											<label class="form-label">Date d'entrée en vigueur</label>
-											<input type="date" class="form-control" formControlName="effectiveDate">
+											<input type="date" class="form-control" formControlName="dateEffet">
 										</div>
 										<div class="col-md-6">
 											<label class="form-label">Date d'expiration</label>
-											<input type="date" class="form-control" formControlName="expiryDate">
+											<input type="date" class="form-control" formControlName="dateExpiration">
 										</div>
 										<div class="col-12">
 											<label class="form-label">Description courte *</label>
@@ -1574,30 +1601,25 @@ About restaurant START -->
 										</div>
 										<div class="col-12">
 											<label class="form-label">Contenu détaillé *</label>
-											<textarea class="form-control" formControlName="content" rows="4" placeholder="Contenu détaillé de la politique"></textarea>
+											<textarea class="form-control" formControlName="contenu" rows="4" placeholder="Contenu détaillé de la politique"></textarea>
 										</div>
 										<div class="col-12">
 											<div class="row">
 												<div class="col-md-6">
-													<div class="form-check">
-														<input class="form-check-input" type="checkbox" formControlName="isActive">
-														<label class="form-check-label">Politique active</label>
-													</div>
-												</div>
-												<div class="col-md-6">
-													<div class="form-check">
-														<input class="form-check-input" type="checkbox" formControlName="isMandatory">
-														<label class="form-check-label">Obligatoire</label>
-													</div>
+													<label class="form-label">Statut *</label>
+													<select class="form-select" formControlName="statut">
+														<option value="ACTIF">Actif</option>
+														<option value="INACTIF">Inactif</option>
+													</select>
 												</div>
 											</div>
 										</div>
 									</div>
 									<div class="d-flex gap-2 mt-3">
-										<button type="submit" class="btn btn-primary" [disabled]="policyForm.invalid">
+										<button type="submit" class="btn btn-primary" [disabled]="politiqueForm.invalid">
 											<i class="fas fa-save me-1"></i>Enregistrer
 										</button>
-										<button type="button" class="btn btn-secondary" (click)="cancelAddPolicy()">
+										<button type="button" class="btn btn-secondary" (click)="cancelAddPolitique()">
 											<i class="fas fa-times me-1"></i>Annuler
 										</button>
 									</div>
@@ -1610,7 +1632,7 @@ About restaurant START -->
 							<div class="card-header border-bottom bg-transparent px-0 pt-0">
 								<div class="d-flex justify-content-between align-items-center">
 									<h3 class="mb-0">Politiques disponibles</h3>
-									<span class="badge bg-primary">{{ restaurantPolicies.length }} politique(s)</span>
+									<span class="badge bg-primary">{{ (restaurantPolitiques.length || 0) }} politique(s)</span>
 								</div>
 							</div>
 							<div class="card-body pt-4 p-0">
@@ -1620,18 +1642,17 @@ About restaurant START -->
 										<select class="form-select" id="filterPolicyCategory">
 											<option value="">Toutes les catégories</option>
 											<option value="reservation">Réservation</option>
-											<option value="payment">Paiement</option>
-											<option value="dress_code">Code vestimentaire</option>
-											<option value="children">Enfants</option>
-											<option value="other">Autre</option>
+											<option value="paiement">Paiement</option>
+											<option value="code_vestimentaire">Code vestimentaire</option>
+											<option value="enfants">Enfants</option>
+											<option value="autre">Autre</option>
 										</select>
 									</div>
 									<div class="col-md-4">
 										<select class="form-select" id="filterPolicyStatus">
 											<option value="">Tous les statuts</option>
-											<option value="active">Active</option>
-											<option value="inactive">Inactive</option>
-											<option value="mandatory">Obligatoire</option>
+											<option value="active">ACTIF</option>
+											<option value="inactive">INACTIF</option>
 										</select>
 									</div>
 									<div class="col-md-4">
@@ -1641,18 +1662,18 @@ About restaurant START -->
 								<!-- Filtres END -->
 
 								<!-- Politiques Grid START -->
-								<div class="row g-4" *ngIf="restaurantPolicies.length > 0">
-									<div class="col-lg-6" *ngFor="let policy of restaurantPolicies">
+								<div class="row g-4" *ngIf="(restaurantPolitiques.length || 0) > 0">
+									<div class="col-lg-4 col-md-6" *ngFor="let politique of restaurantPolitiques">
 										<div class="card h-100 border">
 											<div class="card-body d-flex flex-column">
 												<div class="d-flex justify-content-between align-items-start mb-3">
 													<div class="d-flex align-items-center">
 														<div class="bg-primary bg-opacity-10 rounded-2 p-2 me-3">
-															<i [class]="getPolicyIcon(policy.category) + ' text-primary'"></i>
+															<i [class]="getPolitiqueIcon(politique.categorie) + ' text-primary'"></i>
 														</div>
 														<div>
-															<h6 class="card-title mb-1">{{ policy.title }}</h6>
-															<span class="badge bg-secondary bg-opacity-10 text-secondary">{{ getPolicyCategoryName(policy.category) }}</span>
+															<h6 class="card-title mb-1">{{ politique.titre }}</h6>
+															<span class="badge bg-secondary bg-opacity-10 text-secondary">{{ getPolitiqueCategoryName(politique.categorie) }}</span>
 														</div>
 													</div>
 													<div class="dropdown">
@@ -1661,23 +1682,23 @@ About restaurant START -->
 														</button>
 														<ul class="dropdown-menu">
 															<li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Modifier</a></li>
-															<li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
+															<li><a class="dropdown-item" href="#" (click)="viewPolitiqueDetails(politique); $event.preventDefault()"><i class="fas fa-eye me-2"></i>Voir détails</a></li>
 															<li><hr class="dropdown-divider"></li>
-															<li><a class="dropdown-item text-danger" href="#" (click)="deletePolicy(policy.id); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
+															<li><a class="dropdown-item text-danger" href="#" (click)="deletePolitique(politique.trackingId); $event.preventDefault()"><i class="fas fa-trash me-2"></i>Supprimer</a></li>
 														</ul>
 													</div>
 												</div>
 												
-												<p class="card-text text-muted small mb-3">{{ policy.description }}</p>
+												<p class="card-text text-muted small mb-3">{{ politique.description }}</p>
 												
 												<div class="row g-2 mb-3">
 													<div class="col-6">
 														<small class="text-muted">Priorité</small>
-														<div class="fw-bold">{{ getPriorityName(policy.priority) }}</div>
+														<div class="fw-bold">{{ getPrioriteName(politique.priorite) }}</div>
 													</div>
 													<div class="col-6">
 														<small class="text-muted">Applicable à</small>
-														<div class="fw-bold">{{ getApplicableToName(policy.applicableTo) }}</div>
+														<div class="fw-bold">{{ getApplicableToName(politique.applicableA) }}</div>
 													</div>
 												</div>
 
@@ -1686,26 +1707,15 @@ About restaurant START -->
 													<div class="d-flex justify-content-between align-items-center">
 														<div>
 															<span class="badge" [ngClass]="{
-																'bg-success': policy.isActive,
-																'bg-secondary': !policy.isActive
+																'bg-success': politique.statut === 'ACTIF',
+																'bg-secondary': politique.statut === 'INACTIF'
 															}">
-																{{ policy.isActive ? 'Active' : 'Inactive' }}
-															</span>
-															<span class="badge bg-warning ms-1" *ngIf="policy.isMandatory">Obligatoire</span>
-															<span class="badge" [ngClass]="{
-																'bg-danger': policy.priority === 'high',
-																'bg-warning': policy.priority === 'medium',
-																'bg-info': policy.priority === 'low'
-															}">
-																{{ getPriorityName(policy.priority) }}
+																{{ politique.statut === 'ACTIF' ? 'ACTIF' : 'INACTIF' }}
 															</span>
 														</div>
 														<div class="d-flex gap-2">
-															<button class="btn btn-sm btn-outline-primary" (click)="togglePolicyStatus(policy)">
+															<button class="btn btn-sm btn-outline-primary" (click)="togglePolitiqueStatus(politique)">
 																<i class="fas fa-power-off"></i>
-															</button>
-															<button class="btn btn-sm btn-outline-warning" (click)="toggleMandatoryStatus(policy)">
-																<i class="fas fa-exclamation-triangle"></i>
 															</button>
 														</div>
 													</div>
@@ -1717,11 +1727,11 @@ About restaurant START -->
 								<!-- Politiques Grid END -->
 
 								<!-- Message si aucune politique -->
-								<div class="text-center py-5" *ngIf="restaurantPolicies.length === 0">
+								<div class="text-center py-5" *ngIf="(restaurantPolitiques.length || 0) === 0">
 									<i class="fas fa-file-contract fs-1 text-muted mb-3"></i>
 									<h5 class="text-muted">Aucune politique disponible</h5>
 									<p class="text-muted mb-4">Commencez par ajouter des politiques à votre restaurant pour définir les règles et conditions.</p>
-									<button class="btn btn-primary" (click)="isAddingPolicy = true">
+									<button class="btn btn-primary" (click)="isAddingPolitique = true">
 										<i class="fas fa-plus me-2"></i>Ajouter la première politique
 									</button>
 								</div>
@@ -1739,3 +1749,403 @@ About restaurant START -->
 </section>
 <!-- =======================
 About restaurant END -->
+
+<!-- Modal Détails Menu START -->
+<div class="modal fade show" tabindex="-1" [ngStyle]="{display: isMenuModalOpen ? 'block' : 'none'}" *ngIf="isMenuModalOpen" style="background-color: rgba(0, 0, 0, 0.5);">
+	<div class="modal-dialog modal-xl modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Détails du plat</h5>
+				<button type="button" class="btn-close" aria-label="Close" (click)="closeMenuModal()"></button>
+			</div>
+			<div class="modal-body" *ngIf="selectedMenu">
+				<div class="row g-3">
+					<div class="col-md-5">
+						<!-- Carrousel d'images pour le modal -->
+						<div *ngIf="selectedMenu.images && selectedMenu.images.length > 1" class="carousel-custom">
+							<img [src]="baseUrl + selectedMenu.images[getModalCurrentImageIndex()] || 'assets/images/category/directory/01.jpg'" 
+								 class="img-fluid rounded" 
+								 alt="{{ selectedMenu.nom }} - Image {{ getModalCurrentImageIndex() + 1 }}"
+								 style="width: 100%; height: 380px; object-fit: cover;">
+							
+							<!-- Contrôles de navigation -->
+							<button class="carousel-control-prev" 
+									(click)="previousModalImage(selectedMenu.images.length)"
+									*ngIf="selectedMenu.images && selectedMenu.images.length > 1">
+								<i class="fas fa-chevron-left"></i>
+							</button>
+							<button class="carousel-control-next" 
+									(click)="nextModalImage(selectedMenu.images.length)"
+									*ngIf="selectedMenu.images && selectedMenu.images.length > 1">
+								<i class="fas fa-chevron-right"></i>
+							</button>
+							
+							<!-- Indicateurs -->
+							<div class="carousel-indicators" *ngIf="selectedMenu.images && selectedMenu.images.length > 1">
+								<span *ngFor="let image of selectedMenu.images; let i = index" 
+									  [class.active]="i === getModalCurrentImageIndex()"
+									  (click)="goToModalImage(i)"></span>
+							</div>
+						</div>
+						
+						<!-- Image unique si une seule image -->
+						<div *ngIf="!selectedMenu.images || selectedMenu.images.length <= 1">
+							<img class="img-fluid rounded" 
+								 [src]="baseUrl + (selectedMenu.images?.[0] || '') || 'assets/images/category/directory/01.jpg'" 
+								 alt="{{ selectedMenu.nom }}"
+								 style="width: 100%; height: 380px; object-fit: cover;">
+						</div>
+					</div>
+					<div class="col-md-7">
+						<h6 class="mb-1">{{ selectedMenu.nom }}</h6>
+						<p class="text-dark mb-2">{{ getMenuCategoryName(selectedMenu.categorie) }}</p>
+						<div class="row g-3">
+							<div class="col-md-4">
+								<div class="d-flex align-items-center mb-2">
+									<i class="fas fa-money-bill-wave text-success me-2"></i>
+									<small class="text-dark">Prix</small>
+								</div>
+								<div class="fw-bold">{{ selectedMenu.prix }} FCFA</div>
+							</div>
+							<div class="col-md-4">
+								<div class="d-flex align-items-center mb-2">
+									<i class="fas fa-clock text-warning me-2"></i>
+									<small class="text-dark">Temps de préparation</small>
+								</div>
+								<div class="fw-bold">{{ selectedMenu.tempsPreparation || 'Non spécifié' }}</div>
+							</div>
+							<div class="col-md-4">
+								<div class="d-flex align-items-center mb-2">
+									<i class="fas fa-star text-primary me-2"></i>
+									<small class="text-dark">Spécial</small>
+								</div>
+								<div class="fw-bold">
+									<span [ngClass]="selectedMenu.special ? 'text-success' : 'text-muted'">
+										{{ selectedMenu.special ? 'Oui' : 'Non' }}
+									</span>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="d-flex align-items-center mb-2">
+									<i class="fas fa-toggle-on text-info me-2"></i>
+									<small class="text-dark">État</small>
+								</div>
+								<div class="fw-bold">
+									<span [ngClass]="selectedMenu.etat === 'DISPONIBLE' ? 'text-success' : 'text-danger'">
+										{{ getMenuEtatName(selectedMenu.etat) }}
+									</span>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="d-flex align-items-center mb-2">
+									<i class="fas fa-power-off text-primary me-2"></i>
+									<small class="text-dark">Statut</small>
+								</div>
+								<div class="fw-bold">
+									<span [ngClass]="selectedMenu.statut === 'ACTIF' ? 'text-success' : 'text-danger'">
+										{{ selectedMenu.statut === 'ACTIF' ? 'ACTIF' : 'INACTIF' }}
+									</span>
+								</div>
+							</div>
+							<div class="col-12">
+								<p class="mb-3 text-dark small description-text">{{ selectedMenu.description || 'Aucune description fournie.' }}</p>
+							</div>
+						</div>
+					</div>
+					
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" (click)="closeMenuModal()">Fermer</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Modal Détails Menu END -->
+
+<!-- Modal Détails Politique START -->
+<div class="modal fade show" tabindex="-1" [ngStyle]="{display: isPolitiqueModalOpen ? 'block' : 'none'}" *ngIf="isPolitiqueModalOpen" style="background-color: rgba(0, 0, 0, 0.5);">
+	<div class="modal-dialog modal-lg modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+					<i [class]="getPolitiqueIcon(selectedPolitique?.categorie || '') + ' me-2'"></i>
+					{{ selectedPolitique?.titre }}
+				</h5>
+				<button type="button" class="btn-close" aria-label="Close" (click)="closePolitiqueModal()"></button>
+			</div>
+			<div class="modal-body" *ngIf="selectedPolitique">
+				<div class="row g-3">
+					<!-- Informations principales -->
+					<div class="col-12">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-info-circle text-primary me-2"></i>
+									Informations générales
+								</h6>
+								<div class="row g-3">
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-tag text-success me-2"></i>
+											<small class="text-dark fw-bold">Catégorie</small>
+										</div>
+										<div class="fw-bold">{{ getPolitiqueCategoryName(selectedPolitique.categorie) }}</div>
+									</div>
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-exclamation-triangle text-warning me-2"></i>
+											<small class="text-dark fw-bold">Priorité</small>
+										</div>
+										<div class="fw-bold">
+											<span class="badge" [ngClass]="{
+												'bg-danger': selectedPolitique.priorite === 'CRITIQUE',
+												'bg-warning': selectedPolitique.priorite === 'ELEVEE',
+												'bg-info': selectedPolitique.priorite === 'MOYENNE',
+												'bg-secondary': selectedPolitique.priorite === 'FAIBLE'
+											}">
+												{{ getPrioriteName(selectedPolitique.priorite) }}
+											</span>
+										</div>
+									</div>
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-users text-info me-2"></i>
+											<small class="text-dark fw-bold">Applicable à</small>
+										</div>
+										<div class="fw-bold">{{ getApplicableToName(selectedPolitique.applicableA) }}</div>
+									</div>
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-toggle-on text-primary me-2"></i>
+											<small class="text-dark fw-bold">Statut</small>
+										</div>
+										<div class="fw-bold">
+											<span class="badge" [ngClass]="{
+												'bg-success': selectedPolitique.statut === 'ACTIF',
+												'bg-secondary': selectedPolitique.statut === 'INACTIF'
+											}">
+												{{ selectedPolitique.statut === 'ACTIF' ? 'ACTIF' : 'INACTIF' }}
+											</span>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Dates -->
+					<div class="col-12" *ngIf="selectedPolitique.dateEffet || selectedPolitique.dateExpiration">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-calendar-alt text-primary me-2"></i>
+									Période de validité
+								</h6>
+								<div class="row g-3">
+									<div class="col-md-6" *ngIf="selectedPolitique.dateEffet">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-play text-success me-2"></i>
+											<small class="text-dark fw-bold">Date d'entrée en vigueur</small>
+										</div>
+										<div class="fw-bold">{{ selectedPolitique.dateEffet | date:'dd/MM/yyyy' }}</div>
+									</div>
+									<div class="col-md-6" *ngIf="selectedPolitique.dateExpiration">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-stop text-danger me-2"></i>
+											<small class="text-dark fw-bold">Date d'expiration</small>
+										</div>
+										<div class="fw-bold">{{ selectedPolitique.dateExpiration | date:'dd/MM/yyyy' }}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Description courte -->
+					<div class="col-12">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-align-left text-primary me-2"></i>
+									Description courte
+								</h6>
+								<p class="mb-0 text-dark">{{ selectedPolitique.description }}</p>
+							</div>
+						</div>
+					</div>
+
+					<!-- Contenu détaillé -->
+					<div class="col-12">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-file-alt text-primary me-2"></i>
+									Contenu détaillé
+								</h6>
+								<div class="text-dark" [innerHTML]="formatPolitiqueContent(selectedPolitique.contenu)"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" (click)="closePolitiqueModal()">
+					<i class="fas fa-times me-2"></i>Fermer
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Modal Détails Politique END -->
+
+<!-- Modal Détails Service START -->
+<div class="modal fade show" tabindex="-1" [ngStyle]="{display: isServiceModalOpen ? 'block' : 'none'}" *ngIf="isServiceModalOpen" style="background-color: rgba(0, 0, 0, 0.5);">
+	<div class="modal-dialog modal-lg modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+					<i class="fas fa-concierge-bell me-2"></i>
+					{{ selectedService?.nom }}
+				</h5>
+				<button type="button" class="btn-close" aria-label="Close" (click)="closeServiceModal()"></button>
+			</div>
+			<div class="modal-body" *ngIf="selectedService">
+				<div class="row g-3">
+					<!-- Informations principales -->
+					<div class="col-12">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-info-circle text-primary me-2"></i>
+									Informations générales
+								</h6>
+								<div class="row g-3">
+									<div class="col-md-12">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-money-bill-wave text-warning me-2"></i>
+											<small class="text-dark fw-bold">Tarification</small>
+										</div>
+										<div class="fw-bold">
+											<span class="badge" [ngClass]="{
+												'bg-success': selectedService.typePrix === 'GRATUIT',
+												'bg-primary': selectedService.typePrix === 'PAYANT'
+											}">
+												{{ selectedService.typePrix === 'GRATUIT' ? 'Gratuit' : 'Payant' }}
+											</span>
+										</div>
+									</div>
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-calendar-check text-success me-2"></i>
+											<small class="text-dark fw-bold">Disponibilité</small>
+										</div>
+										<div class="fw-bold">{{ selectedService.disponibilite }}</div>
+									</div>
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-toggle-on text-primary me-2"></i>
+											<small class="text-dark fw-bold">Statut</small>
+										</div>
+										<div class="fw-bold">
+											<span class="badge" [ngClass]="{
+												'bg-success': selectedService.statut === 'ACTIF',
+												'bg-secondary': selectedService.statut === 'INACTIF',
+												'bg-warning': selectedService.statut === 'MAINTENANCE'
+											}">
+												{{ selectedService.statut === 'ACTIF' ? 'ACTIF' : 
+												   selectedService.statut === 'INACTIF' ? 'INACTIF' : 'MAINTENANCE' }}
+											</span>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Description -->
+					<div class="col-12">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-align-left text-primary me-2"></i>
+									Description du service
+								</h6>
+								<p class="mb-0 text-dark">{{ selectedService.description || 'Aucune description disponible' }}</p>
+							</div>
+						</div>
+					</div>
+
+					<!-- Informations sur l'établissement -->
+					<div class="col-12">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-building text-primary me-2"></i>
+									Informations sur l'établissement
+								</h6>
+								<div class="row g-3">
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-utensils text-success me-2"></i>
+											<small class="text-dark fw-bold">Nom de l'établissement</small>
+										</div>
+										<div class="fw-bold">{{ selectedService.nomEtablissement }}</div>
+									</div>
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-map-marker-alt text-warning me-2"></i>
+											<small class="text-dark fw-bold">Localisation de l'établissement</small>
+										</div>
+										<div class="fw-bold">{{ selectedService.localisationEtablissement }}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Informations de réservation -->
+					<div class="col-12">
+						<div class="card border-0 bg-light">
+							<div class="card-body">
+								<h6 class="card-title mb-3">
+									<i class="fas fa-calendar-plus text-primary me-2"></i>
+									Informations de réservation
+								</h6>
+								<div class="row g-3">
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-clipboard-check text-info me-2"></i>
+											<small class="text-dark fw-bold">Réservation requise</small>
+										</div>
+										<div class="fw-bold">
+											<span class="badge" [ngClass]="{
+												'bg-warning': selectedService.reservationRequise,
+												'bg-success': !selectedService.reservationRequise
+											}">
+												{{ selectedService.reservationRequise ? 'OUI' : 'NON' }}
+											</span>
+										</div>
+									</div>
+									<div class="col-md-6">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-fingerprint text-primary me-2"></i>
+											<small class="text-dark fw-bold">ID de suivi</small>
+										</div>
+										<div class="fw-bold">{{ selectedService.trackingId }}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" (click)="closeServiceModal()">
+					<i class="fas fa-times me-2"></i>Fermer
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Modal Détails Service END -->

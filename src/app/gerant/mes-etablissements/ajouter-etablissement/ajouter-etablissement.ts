@@ -20,7 +20,9 @@ interface FilePreview {
   styleUrl: './ajouter-etablissement.css'
 })
 export class AjouterEtablissement {
-  oEtablissementRequest: EtablissementRequest = {} as EtablissementRequest;
+  oEtablissementRequest: EtablissementRequest = {
+    reservationTable: false
+  } as EtablissementRequest;
   numeroLicence: string = '';
   licenceFile: File | null = null;
   selectedImages: FilePreview[] = [];

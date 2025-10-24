@@ -1,54 +1,46 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { HotelService, HotelServiceRequest, HotelServiceResponse } from '../../models/HotelService';
 import { environment } from '../../../environments/environment.development';
+import { HotelServiceRequest } from '../../models/HotelServiceRequest';
+import { HotelServiceResponse } from '../../models/HotelServiceResponse';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HotelServiceService {
-  private baseUrl = `${environment.apiUrl}/hotel-services`;
+  private apiUrl = environment.apiUrl;
+  private apiUrlHotelService = this.apiUrl + "hotelService/";
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
-  // Récupérer tous les services d'un hôtel
-  getHotelServices(hotelId: number): Observable<HotelServiceResponse[]> {
-    return this.http.get<HotelServiceResponse[]>(`${this.baseUrl}/hotel/${hotelId}`);
+  // Récupérer tous les services hôtel
+  getHotelServices(): Observable<HotelServiceResponse[]> {
+    return this.http.get<HotelServiceResponse[]>(this.apiUrlHotelService);
   }
 
-  // Récupérer un service par ID
-  getServiceById(serviceId: number): Observable<HotelServiceResponse> {
-    return this.http.get<HotelServiceResponse>(`${this.baseUrl}/${serviceId}`);
+  // Récupérer les services d'un hôtel par établissement
+  getHotelServicesByEtablissement(etablissementTrackingId: string): Observable<HotelServiceResponse[]> {
+    return this.http.get<HotelServiceResponse[]>(`${this.apiUrlHotelService}etablissement/${etablissementTrackingId}`);
   }
 
-  // Créer un nouveau service
-  createService(service: HotelServiceRequest): Observable<HotelServiceResponse> {
-    return this.http.post<HotelServiceResponse>(this.baseUrl, service);
+  // Récupérer un service hôtel par ID
+  getHotelServiceById(trackingId: string): Observable<HotelServiceResponse> {
+    return this.http.get<HotelServiceResponse>(`${this.apiUrlHotelService}${trackingId}`);
   }
 
-  // Mettre à jour un service
-  updateService(serviceId: number, service: HotelServiceRequest): Observable<HotelServiceResponse> {
-    return this.http.put<HotelServiceResponse>(`${this.baseUrl}/${serviceId}`, service);
+  // Créer un service hôtel
+  createHotelService(hotelServiceRequest: HotelServiceRequest): Observable<HotelServiceResponse> {
+    return this.http.post<HotelServiceResponse>(this.apiUrlHotelService, hotelServiceRequest);
   }
 
-  // Supprimer un service
-  deleteService(serviceId: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${serviceId}`);
+  // Mettre à jour un service hôtel
+  updateHotelService(trackingId: string, hotelServiceRequest: HotelServiceRequest): Observable<HotelServiceResponse> {
+    return this.http.put<HotelServiceResponse>(`${this.apiUrlHotelService}${trackingId}`, hotelServiceRequest);
   }
 
-  // Mettre à jour le statut d'un service
-  updateServiceStatus(serviceId: number, status: string): Observable<HotelServiceResponse> {
-    return this.http.patch<HotelServiceResponse>(`${this.baseUrl}/${serviceId}/status`, { status });
-  }
-
-  // Récupérer les services par catégorie
-  getServicesByCategory(hotelId: number, category: string): Observable<HotelServiceResponse[]> {
-    return this.http.get<HotelServiceResponse[]>(`${this.baseUrl}/hotel/${hotelId}/category/${category}`);
-  }
-
-  // Récupérer les services actifs
-  getActiveServices(hotelId: number): Observable<HotelServiceResponse[]> {
-    return this.http.get<HotelServiceResponse[]>(`${this.baseUrl}/hotel/${hotelId}/active`);
+  // Supprimer un service hôtel
+  deleteHotelService(trackingId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrlHotelService}${trackingId}`);
   }
 }

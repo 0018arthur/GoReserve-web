@@ -1,0 +1,114 @@
+/* Styles pour le carrousel personnalisé - même style que detail-hotel */
+.carousel-custom {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.carousel-custom .carousel-control-prev,
+.carousel-custom .carousel-control-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+}
+
+.carousel-custom:hover .carousel-control-prev,
+.carousel-custom:hover .carousel-control-next {
+    opacity: 1;
+}
+
+.carousel-custom .carousel-control-prev {
+    left: 10px;
+}
+
+.carousel-custom .carousel-control-next {
+    right: 10px;
+}
+
+.carousel-custom .carousel-control-prev:hover,
+.carousel-custom .carousel-control-next:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-custom .carousel-control-prev-icon,
+.carousel-custom .carousel-control-next-icon {
+    width: 20px;
+    height: 20px;
+    background-size: 20px 20px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .carousel-custom .carousel-control-prev,
+    .carousel-custom .carousel-control-next {
+        width: 35px;
+        height: 35px;
+        font-size: 1rem;
+    }
+    
+    .carousel-custom .carousel-control-prev {
+        left: 5px;
+    }
+    
+    .carousel-custom .carousel-control-next {
+        right: 5px;
+    }
+}
+
+/* Style pour le QR code cliquable */
+.cursor-pointer {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.cursor-pointer:hover {
+    transform: scale(1.05);
+}
+
+/* Styles spécifiques pour le modal QR code */
+.qr-code-modal {
+    border: 3px solid #0d6efd;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(13, 110, 253, 0.4);
+}
+
+.qr-code-modal .modal-header {
+    border-radius: 12px 12px 0 0;
+    border-bottom: 2px solid #0a58ca;
+}
+
+.qr-code-modal .modal-footer {
+    border-radius: 0 0 12px 12px;
+    border-top: 1px solid #dee2e6;
+}
+
+/* Animation d'entrée pour le modal QR code */
+.qr-code-modal {
+    animation: qrModalSlideIn 0.3s ease-out;
+}
+
+@keyframes qrModalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
